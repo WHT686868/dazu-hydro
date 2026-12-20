@@ -1,0 +1,3716 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>水文监测预警平台 · 交互演示</title>
+<style>
+/* 水文监测预警平台 · Demo 样式 */
+:root {
+  --ink: #102a45;
+  --ink-2: #35536f;
+  --muted: #7b90a7;
+  --bg: #eef3f9;
+  --card: #ffffff;
+  --line: #e3eaf3;
+  --brand: #1667d9;
+  --brand-deep: #0a3a72;
+  --cyan: #1fc8db;
+  --ok: #12a06a;
+  --warn: #ef8a1c;
+  --danger: #e5384a;
+  --gray: #8697ab;
+  --radius: 14px;
+  --shadow: 0 10px 30px rgba(16, 45, 80, .08);
+  --shadow-sm: 0 4px 14px rgba(16, 45, 80, .06);
+  --topbar-h: 66px;
+}
+
+* { box-sizing: border-box; }
+html, body { height: 100%; }
+body {
+  margin: 0;
+  font-family: "Microsoft YaHei", "PingFang SC", "Hiragino Sans GB", "Segoe UI", sans-serif;
+  font-size: 14px;
+  color: var(--ink);
+  background: var(--bg);
+  -webkit-font-smoothing: antialiased;
+}
+button, input, select, textarea { font-family: inherit; font-size: inherit; color: inherit; }
+button { cursor: pointer; border: 0; background: none; }
+a { color: inherit; text-decoration: none; }
+svg { display: block; }
+::-webkit-scrollbar { width: 8px; height: 8px; }
+::-webkit-scrollbar-thumb { background: #c6d3e2; border-radius: 8px; }
+::-webkit-scrollbar-track { background: transparent; }
+
+/* ---------- 顶栏 ---------- */
+.topbar {
+  height: var(--topbar-h);
+  display: flex;
+  align-items: center;
+  gap: 26px;
+  padding: 0 22px;
+  background: linear-gradient(90deg, #061b31 0%, #0a2a4b 48%, #06233f 100%);
+  color: #dcecff;
+  position: relative;
+  z-index: 60;
+  box-shadow: 0 2px 18px rgba(4, 20, 36, .35);
+}
+.topbar::after {
+  content: "";
+  position: absolute; left: 0; right: 0; bottom: 0; height: 1px;
+  background: linear-gradient(90deg, transparent, rgba(31, 200, 219, .5), transparent);
+}
+.brand { display: flex; align-items: center; gap: 11px; flex-shrink: 0; }
+.brand-mark {
+  width: 36px; height: 36px; border-radius: 10px;
+  background: linear-gradient(145deg, #1c7ff0, #14b8cf);
+  display: grid; place-items: center;
+  box-shadow: 0 4px 14px rgba(28, 127, 240, .45);
+}
+.brand-text strong {
+  display: block; font-size: 17px; letter-spacing: .6px; font-weight: 700; color: #fff;
+}
+.brand-text small { display: block; font-size: 10px; letter-spacing: .5px; color: #7ea6cd; margin-top: 2px; }
+.nav { display: flex; align-items: center; gap: 2px; height: 100%; flex: 1; overflow: auto; }
+.nav-btn {
+  height: 100%; padding: 0 15px; color: #a9c4de; font-size: 14px; position: relative;
+  display: inline-flex; align-items: center; gap: 6px; white-space: nowrap;
+  transition: color .2s, background .2s;
+}
+.nav-btn:hover { color: #fff; background: rgba(255, 255, 255, .05); }
+.nav-btn.active { color: #fff; font-weight: 600; }
+.nav-btn.active::after {
+  content: ""; position: absolute; left: 14px; right: 14px; bottom: 0; height: 3px;
+  border-radius: 3px 3px 0 0; background: linear-gradient(90deg, #22c8dc, #3d8bff);
+  box-shadow: 0 0 12px rgba(34, 200, 220, .8);
+}
+.nav-badge {
+  min-width: 18px; height: 18px; padding: 0 5px; border-radius: 9px; background: #e5384a;
+  color: #fff; font-size: 11px; line-height: 18px; text-align: center; font-style: normal;
+  box-shadow: 0 0 0 2px rgba(229, 56, 74, .25);
+}
+.top-actions { display: flex; align-items: center; gap: 14px; flex-shrink: 0; }
+.clock { text-align: right; line-height: 1.15; }
+.clock-time { font-size: 16px; font-weight: 600; letter-spacing: 1px; font-variant-numeric: tabular-nums; color: #fff; }
+.clock-date { font-size: 11px; color: #7ea6cd; }
+.alert-pill {
+  display: inline-flex; align-items: center; gap: 7px; height: 32px; padding: 0 12px;
+  border-radius: 16px; background: rgba(229, 56, 74, .14); border: 1px solid rgba(229, 56, 74, .45);
+  color: #ffb4bc; font-size: 12px; transition: background .2s;
+}
+.alert-pill:hover { background: rgba(229, 56, 74, .24); }
+.alert-pill b { color: #fff; font-size: 14px; }
+.icon-btn {
+  width: 34px; height: 34px; border-radius: 9px; display: grid; place-items: center;
+  color: #a9c4de; border: 1px solid rgba(140, 180, 220, .22); transition: .2s;
+}
+.icon-btn:hover { color: #fff; background: rgba(255, 255, 255, .08); }
+.icon-btn.on { color: #22c8dc; border-color: rgba(34, 200, 220, .5); background: rgba(34, 200, 220, .1); }
+.icon-btn.off { color: #6e7f92; }
+.user { display: flex; align-items: center; gap: 9px; font-size: 13px; color: #c8dcf0; }
+.avatar {
+  width: 31px; height: 31px; border-radius: 50%; display: grid; place-items: center;
+  background: linear-gradient(145deg, #3d8bff, #22c8dc); color: #fff; font-size: 12px; font-weight: 600;
+}
+
+/* ---------- 视图容器 ---------- */
+main { height: calc(100vh - var(--topbar-h)); overflow: auto; }
+.view { display: none; animation: fadeUp .35s ease; }
+.view.active { display: block; }
+#view-map { height: calc(100vh - var(--topbar-h)); min-height: 640px; }
+@keyframes fadeUp { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
+
+/* ---------- 地图大屏 ---------- */
+.map-layout {
+  height: 100%; padding: 12px; display: grid;
+  grid-template-columns: 292px minmax(520px, 1fr) 318px; gap: 12px;
+  background:
+    radial-gradient(1200px 500px at 60% -10%, rgba(28, 100, 170, .25), transparent 60%),
+    #061a2e;
+}
+.map-side {
+  border-radius: var(--radius);
+  background: linear-gradient(180deg, rgba(12, 38, 62, .95), rgba(7, 26, 44, .97));
+  border: 1px solid rgba(80, 150, 210, .18);
+  color: #cfe3f7;
+  display: flex; flex-direction: column;
+  padding: 16px;
+  min-height: 0;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, .04);
+}
+.side-title {
+  display: flex; align-items: center; justify-content: space-between;
+  font-size: 13px; color: #8fb2d1; letter-spacing: .5px; margin-bottom: 12px;
+}
+.side-title b { color: #eaf4ff; font-size: 14px; font-weight: 600; letter-spacing: .5px; }
+.live-dot { display: inline-flex; align-items: center; gap: 5px; font-size: 11px; color: #3ee0a0; }
+.live-dot::before {
+  content: ""; width: 6px; height: 6px; border-radius: 50%; background: #3ee0a0;
+  box-shadow: 0 0 0 0 rgba(62, 224, 160, .6); animation: livePulse 1.8s infinite;
+}
+@keyframes livePulse {
+  0% { box-shadow: 0 0 0 0 rgba(62, 224, 160, .55); }
+  70% { box-shadow: 0 0 0 8px rgba(62, 224, 160, 0); }
+  100% { box-shadow: 0 0 0 0 rgba(62, 224, 160, 0); }
+}
+.mini-stats { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 14px; }
+.mini-stat {
+  border-radius: 11px; padding: 11px 12px;
+  background: linear-gradient(145deg, rgba(30, 90, 145, .22), rgba(12, 40, 65, .3));
+  border: 1px solid rgba(90, 160, 225, .16);
+}
+.mini-stat.wide { grid-column: span 2; display: flex; align-items: center; justify-content: space-between; }
+.ms-value { font-size: 22px; font-weight: 700; color: #fff; line-height: 1.2; font-variant-numeric: tabular-nums; }
+.ms-value small { font-size: 12px; font-weight: 400; color: #7fa6c8; margin-left: 3px; }
+.ms-label { font-size: 11px; color: #7fa6c8; margin-top: 3px; }
+.ms-value.accent { color: #ffb85c; }
+.ms-value.danger { color: #ff6b7b; }
+.ms-spark { width: 88px; height: 26px; opacity: .9; }
+
+.side-panel {
+  border-top: 1px solid rgba(90, 160, 225, .14);
+  padding-top: 13px; flex: 1; min-height: 0; display: flex; flex-direction: column;
+}
+.feed-list { overflow: auto; margin: 0 -6px; padding: 0 6px; flex: 1; min-height: 0; }
+.feed-item {
+  width: 100%; text-align: left; display: grid; grid-template-columns: 42px 1fr auto;
+  align-items: center; gap: 8px; padding: 9px 8px; border-radius: 9px;
+  border: 1px solid transparent; transition: .18s;
+}
+.feed-item + .feed-item { margin-top: 2px; }
+.feed-item:hover { background: rgba(45, 120, 190, .16); border-color: rgba(90, 160, 225, .2); }
+.fi-time { font-size: 11px; color: #6f94b6; font-variant-numeric: tabular-nums; }
+.fi-main { min-width: 0; }
+.fi-name {
+  display: block; font-size: 12.5px; color: #dcecff; white-space: nowrap;
+  overflow: hidden; text-overflow: ellipsis;
+}
+.fi-type { display: block; font-size: 11px; color: #7c9fbe; margin-top: 1px; }
+.side-foot {
+  margin-top: 10px; padding-top: 10px; border-top: 1px solid rgba(90, 160, 225, .12);
+  font-size: 11px; color: #6286a6; line-height: 1.6;
+}
+.pulse-ok { color: #3ee0a0; }
+
+/* 地图舞台 */
+.map-stage {
+  position: relative; border-radius: var(--radius); overflow: hidden;
+  border: 1px solid rgba(80, 150, 210, .22);
+  background: #051627;
+  min-height: 0;
+  box-shadow: inset 0 0 80px rgba(4, 16, 28, .8);
+}
+#regionMap { width: 100%; height: 100%; cursor: grab; touch-action: none; }
+#regionMap.dragging { cursor: grabbing; }
+.map-topbar {
+  position: absolute; top: 12px; left: 12px; right: 12px; z-index: 8;
+  display: flex; align-items: center; gap: 10px; pointer-events: none;
+}
+.map-topbar > * { pointer-events: auto; }
+.search-field {
+  display: flex; align-items: center; gap: 8px; height: 36px; padding: 0 12px;
+  width: 226px; border-radius: 10px;
+  background: rgba(6, 24, 42, .82); border: 1px solid rgba(90, 160, 225, .28);
+  backdrop-filter: blur(8px);
+}
+.search-field svg { flex-shrink: 0; opacity: .6; }
+.search-field input {
+  border: 0; outline: 0; background: transparent; color: #dcecff; width: 100%; font-size: 12.5px;
+}
+.search-field input::placeholder { color: #6f94b6; }
+.chips { display: flex; gap: 6px; padding: 4px; border-radius: 10px; background: rgba(6, 24, 42, .82); border: 1px solid rgba(90, 160, 225, .2); backdrop-filter: blur(8px); }
+.chip {
+  height: 27px; padding: 0 11px; border-radius: 7px; color: #9dbcd6; font-size: 12px; transition: .18s; white-space: nowrap;
+}
+.chip:hover { color: #fff; }
+.chip.active { background: rgba(45, 130, 205, .32); color: #fff; }
+.map-topbar .spacer { flex: 1; }
+.btn-light {
+  height: 34px; padding: 0 13px; border-radius: 9px; font-size: 12.5px;
+  background: rgba(31, 200, 219, .12); color: #62e3f3; border: 1px solid rgba(31, 200, 219, .4);
+  transition: .2s;
+}
+.btn-light:hover { background: rgba(31, 200, 219, .22); }
+#voiceBtn.on { color: #bff4fb; border-color: rgba(34, 200, 220, .5); background: rgba(34, 200, 220, .12); }
+#voiceBtn.off { color: #8fa6ba; opacity: .82; }
+#voiceBtn[disabled] { cursor: not-allowed; opacity: .55; }
+.map-legend {
+  position: absolute; left: 14px; bottom: 14px; z-index: 7;
+  display: flex; gap: 14px; align-items: center; padding: 8px 12px; border-radius: 9px;
+  background: rgba(6, 24, 42, .78); border: 1px solid rgba(90, 160, 225, .18);
+  backdrop-filter: blur(8px); font-size: 11px; color: #8fb2d1;
+}
+.legend-item { display: inline-flex; align-items: center; gap: 6px; }
+.legend-dot { width: 8px; height: 8px; border-radius: 50%; }
+.legend-dot.normal { background: #3ea0ff; box-shadow: 0 0 8px #3ea0ff; }
+.legend-dot.alert { background: #ff4d5e; box-shadow: 0 0 8px #ff4d5e; }
+.legend-dot.offline { background: #6b7b8d; }
+.map-zoom {
+  position: absolute; right: 14px; bottom: 14px; z-index: 7; display: flex; flex-direction: column;
+  border-radius: 9px; overflow: hidden; border: 1px solid rgba(90, 160, 225, .22);
+  background: rgba(6, 24, 42, .82); backdrop-filter: blur(8px);
+}
+.map-zoom button { width: 32px; height: 30px; color: #a9c4de; font-size: 16px; line-height: 1; }
+.map-zoom button:hover { background: rgba(60, 140, 210, .25); color: #fff; }
+.map-zoom button + button { border-top: 1px solid rgba(90, 160, 225, .16); }
+.map-scale {
+  position: absolute; right: 56px; bottom: 20px; z-index: 6; font-size: 10px; color: #6f94b6;
+  display: flex; align-items: center; gap: 6px;
+}
+.map-scale i { display: block; width: 54px; height: 5px; border: 1px solid #5b7f9f; border-top: 0; }
+.map-footnote {
+  position: absolute; left: 50%; bottom: 12px; transform: translateX(-50%);
+  font-size: 10.5px; color: #527594; z-index: 5; letter-spacing: .4px;
+}
+
+/* 地图标记 */
+.marker { cursor: pointer; }
+.marker .halo { fill: rgba(62, 160, 255, .16); transition: .2s; }
+.marker .dot { fill: #3ea0ff; stroke: #061a2e; stroke-width: 1.6; transition: .2s; }
+.marker .core { fill: #eaf8ff; opacity: .85; }
+.marker .m-label {
+  fill: #d7ebff; font-size: 11px; text-anchor: middle; opacity: 0;
+  paint-order: stroke; stroke: #04121f; stroke-width: 3px; pointer-events: none; transition: opacity .2s;
+}
+.marker:hover .halo { fill: rgba(62, 160, 255, .3); }
+.marker:hover .dot { r: 7; }
+.marker:hover .m-label { opacity: 1; }
+.marker.sel .dot { fill: #6fe6f6; stroke: #fff; stroke-width: 2; }
+.marker.sel .halo { fill: rgba(79, 224, 240, .28); }
+.marker.sel .m-label, .marker.alert .m-label { opacity: 1; }
+.marker.alert .dot { fill: #ff4d5e; }
+.marker.alert .halo { fill: rgba(255, 77, 94, .26); }
+.marker.alert .core { fill: #ffe3e6; }
+.marker.alert .pulse {
+  fill: none; stroke: #ff5a6a; stroke-width: 2; transform-origin: center;
+  animation: markerPulse 1.6s ease-out infinite;
+}
+.marker.alert.strong .pulse { animation-duration: .9s; }
+@keyframes markerPulse {
+  0% { transform: scale(.6); opacity: .9; }
+  100% { transform: scale(2.6); opacity: 0; }
+}
+.marker.offline .dot { fill: #6b7b8d; }
+.marker.offline .halo { fill: rgba(107, 123, 141, .14); }
+.marker.offline .core { fill: #aab7c6; }
+.marker.dim { opacity: .22; }
+.region { fill: url(#landGrad); stroke: rgba(74, 165, 220, .55); stroke-width: 1.4; }
+.region-inner { fill: none; stroke: rgba(74, 165, 220, .16); stroke-dasharray: 3 6; }
+.river { fill: none; stroke: rgba(49, 156, 214, .5); stroke-linecap: round; filter: url(#riverGlow); }
+.town-label { fill: #6f9abb; font-size: 10.5px; letter-spacing: 1px; opacity: .8; }
+.region-label { fill: rgba(110, 180, 235, .12); font-size: 46px; font-weight: 700; letter-spacing: 14px; }
+
+/* 地图弹窗 */
+.map-popup {
+  position: absolute; z-index: 20; width: 302px; border-radius: 13px; overflow: hidden;
+  background: rgba(8, 27, 45, .96); border: 1px solid rgba(80, 170, 235, .35);
+  box-shadow: 0 18px 44px rgba(0, 0, 0, .55); backdrop-filter: blur(12px);
+  color: #dcecff; transform-origin: bottom left; animation: popIn .2s ease;
+}
+.map-popup.hidden { display: none; }
+@keyframes popIn { from { opacity: 0; transform: scale(.95) translateY(6px); } to { opacity: 1; transform: none; } }
+.mp-head {
+  display: flex; align-items: flex-start; justify-content: space-between; gap: 8px;
+  padding: 13px 14px 9px; border-bottom: 1px solid rgba(90, 160, 225, .16);
+}
+.mp-title { font-size: 15px; font-weight: 600; color: #fff; display: flex; align-items: center; gap: 7px; }
+.mp-title .mini-dot { width: 7px; height: 7px; border-radius: 50%; background: #ff4d5e; box-shadow: 0 0 8px #ff4d5e; }
+.mp-meta { font-size: 11px; color: #7fa6c8; margin-top: 4px; }
+.mp-close { color: #7fa6c8; font-size: 16px; line-height: 1; padding: 3px; border-radius: 5px; }
+.mp-close:hover { background: rgba(255, 255, 255, .08); color: #fff; }
+.mp-body { padding: 11px 14px 13px; }
+.mp-data { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; }
+.mp-cell { background: rgba(40, 100, 160, .14); border-radius: 8px; padding: 8px 9px; }
+.mp-cell span { display: block; font-size: 10.5px; color: #7fa6c8; }
+.mp-cell strong { font-size: 17px; font-weight: 700; color: #fff; font-variant-numeric: tabular-nums; }
+.mp-cell em { font-style: normal; font-size: 10px; color: #7fa6c8; margin-left: 2px; }
+.mp-cell.over strong { color: #ff9d6b; }
+.mp-cam { height: 108px; margin-top: 9px; }
+.mp-cam .cam { height: 100%; border-radius: 9px; }
+.mp-owner { display: flex; align-items: center; justify-content: space-between; margin-top: 9px; font-size: 11.5px; color: #9dbcd6; }
+.mp-actions { display: flex; gap: 7px; margin-top: 11px; }
+.mp-actions .btn { flex: 1; height: 31px; font-size: 12px; }
+.btn {
+  height: 36px; padding: 0 14px; border-radius: 9px; font-size: 13px;
+  display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+  transition: .18s; white-space: nowrap;
+}
+.btn-primary { background: linear-gradient(135deg, #1d7ef0, #1465c9); color: #fff; box-shadow: 0 6px 16px rgba(29, 126, 240, .3); }
+.btn-primary:hover { filter: brightness(1.08); }
+.btn-ghost { background: #fff; border: 1px solid var(--line); color: var(--ink-2); }
+.btn-ghost:hover { border-color: #b9cde2; background: #f7fafd; }
+.btn-dark { background: rgba(45, 120, 190, .2); border: 1px solid rgba(90, 160, 225, .3); color: #bcd9f3; }
+.btn-dark:hover { background: rgba(45, 120, 190, .32); }
+.btn-sm { height: 31px; padding: 0 11px; font-size: 12.5px; border-radius: 8px; }
+.btn-link { color: var(--brand); font-size: 12.5px; padding: 2px 4px; border-radius: 5px; }
+.btn-link:hover { background: #eef5ff; }
+.btn-link.danger { color: var(--danger); }
+.btn-link:disabled { color: #b3c1d1; cursor: not-allowed; background: none; }
+
+/* 右侧点位面板 */
+.sel-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 8px; margin-bottom: 12px; }
+.sel-head h3 { margin: 0; font-size: 17px; color: #fff; letter-spacing: .5px; }
+.sel-head p { margin: 4px 0 0; font-size: 11.5px; color: #7fa6c8; }
+.data-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.data-cell {
+  border-radius: 10px; padding: 10px 11px; background: rgba(38, 100, 160, .15);
+  border: 1px solid rgba(90, 160, 225, .12);
+}
+.data-cell.wide { grid-column: span 2; }
+.data-cell span { display: block; font-size: 11px; color: #7fa6c8; margin-bottom: 4px; }
+.data-cell strong { font-size: 22px; color: #fff; font-variant-numeric: tabular-nums; font-weight: 700; }
+.data-cell em { font-style: normal; font-size: 11px; color: #7fa6c8; margin-left: 2px; }
+.data-cell .sub { font-size: 10.5px; color: #5f88aa; margin-top: 3px; display: block; }
+.data-cell.over { border-color: rgba(255, 120, 90, .45); background: rgba(160, 60, 50, .16); }
+.data-cell.over strong { color: #ff9d7e; }
+.mini-video { height: 140px; margin-top: 10px; border-radius: 10px; overflow: hidden; position: relative; }
+.mini-video .cam { height: 100%; border-radius: 10px; }
+.owner-box { margin-top: 11px; border-top: 1px solid rgba(90, 160, 225, .14); padding-top: 10px; }
+.owner-row { display: flex; justify-content: space-between; font-size: 12px; padding: 4px 0; color: #9dbcd6; }
+.owner-row b { color: #e4f1ff; font-weight: 500; }
+.side-actions { display: flex; gap: 7px; margin-top: auto; padding-top: 12px; }
+.side-actions .btn { flex: 1; }
+
+/* ---------- 摄像头画面 ---------- */
+.cam {
+  position: relative; overflow: hidden; background: #04131f; border-radius: 10px;
+}
+.cam-scene {
+  position: absolute; inset: -6%;
+  background:
+    radial-gradient(90% 60% at 72% 8%, rgba(255, 205, 140, .22), transparent 60%),
+    linear-gradient(180deg, #0b2c46 0%, #14526b 40%, #1d6a6d 56%, #0a3140 100%);
+  transition: transform .5s ease;
+  will-change: transform;
+}
+.cam-scene .sun {
+  position: absolute; left: 72%; top: 12%; width: 34px; height: 34px; border-radius: 50%;
+  background: radial-gradient(circle, rgba(255, 230, 190, .85), rgba(255, 190, 120, .05) 70%);
+  filter: blur(1px);
+}
+.cam-scene .ridge { position: absolute; left: -5%; right: -5%; bottom: 34%; }
+.cam-scene .ridge path { fill: #0d3b40; opacity: .9; }
+.cam-scene .ridge.far { bottom: 42%; opacity: .55; }
+.cam-scene .ridge.far path { fill: #1a5560; }
+.cam-scene .water {
+  position: absolute; left: 0; right: 0; bottom: 0; height: 38%;
+  background: linear-gradient(180deg, rgba(47, 137, 145, .85), rgba(5, 28, 40, .96));
+}
+.cam-scene .water::after {
+  content: ""; position: absolute; inset: 0;
+  background: repeating-linear-gradient(0deg, rgba(160, 235, 240, .07) 0 1px, transparent 1px 7px);
+  animation: waterMove 6s linear infinite;
+}
+@keyframes waterMove { from { background-position: 0 0; } to { background-position: 0 14px; } }
+.cam-scene .gauge {
+  position: absolute; left: 60%; bottom: 0; width: 8px; height: 42%;
+  background: linear-gradient(90deg, #dfe9ef, #8fa6b4); border-radius: 2px;
+  box-shadow: 0 0 0 1px rgba(0, 0, 0, .35);
+}
+.cam-scene .gauge::before {
+  content: ""; position: absolute; left: -5px; right: -5px; top: 22%; height: 3px;
+  background: repeating-linear-gradient(90deg, #e95c5c 0 2px, transparent 2px 8px);
+}
+.cam-scene .bank {
+  position: absolute; left: 0; right: 0; bottom: 36%; height: 8%;
+  background: linear-gradient(180deg, #173f3e, #0a272b);
+}
+.cam-scan {
+  position: absolute; left: 0; right: 0; top: -30%; height: 30%;
+  background: linear-gradient(180deg, transparent, rgba(130, 230, 250, .1), transparent);
+  animation: scanY 7s linear infinite;
+}
+@keyframes scanY { from { top: -30%; } to { top: 110%; } }
+.cam-rain { position: absolute; inset: 0; opacity: 0; transition: opacity .3s; }
+.cam.rain .cam-rain { opacity: 1; }
+.cam-rain::before, .cam-rain::after {
+  content: ""; position: absolute; inset: -20% 0 0; 
+  background-image: repeating-linear-gradient(105deg, transparent 0 14px, rgba(190, 235, 255, .16) 14px 15px, transparent 15px 27px);
+  animation: rainFall .6s linear infinite;
+}
+.cam-rain::after { animation-delay: .3s; opacity: .6; }
+@keyframes rainFall { from { transform: translateY(-20%); } to { transform: translateY(20%); } }
+.cam-hud { position: absolute; inset: 0; pointer-events: none; }
+.cam-tag {
+  position: absolute; left: 9px; top: 8px; display: inline-flex; align-items: center; gap: 5px;
+  height: 20px; padding: 0 7px; border-radius: 5px; background: rgba(4, 15, 24, .65);
+  font-size: 10px; color: #d9f2ff; letter-spacing: .5px;
+}
+.cam-tag .rec { width: 5px; height: 5px; border-radius: 50%; background: #ff4d5e; animation: livePulse 1.4s infinite; }
+.cam-name {
+  position: absolute; left: 9px; bottom: 8px; right: 9px; display: flex; justify-content: space-between;
+  font-size: 11px; color: #eaf7ff; text-shadow: 0 1px 4px rgba(0, 0, 0, .8);
+}
+.cam-name .q { color: #a9cfe2; font-size: 9.5px; }
+.cam.offline { background: #0a121b; display: grid; place-items: center; }
+.cam-offline-msg { color: #8798a8; font-size: 12px; display: flex; flex-direction: column; align-items: center; gap: 6px; }
+.cam-offline-msg svg { opacity: .5; }
+
+/* ---------- 通用页面 ---------- */
+.page { padding: 18px 22px 40px; max-width: 1680px; margin: 0 auto; }
+.page-head { display: flex; align-items: flex-end; justify-content: space-between; gap: 16px; margin-bottom: 16px; }
+.page-head h1 { margin: 0; font-size: 21px; letter-spacing: .5px; }
+.page-head p { margin: 5px 0 0; font-size: 12.5px; color: var(--muted); }
+.breadcrumb { font-size: 12px; color: var(--muted); margin-bottom: 8px; display: flex; align-items: center; gap: 6px; }
+.breadcrumb span { color: #c3cfdd; }
+.head-actions { display: flex; gap: 9px; align-items: center; }
+.panel {
+  background: var(--card); border: 1px solid var(--line); border-radius: var(--radius);
+  box-shadow: var(--shadow-sm);
+}
+.panel-head {
+  display: flex; align-items: center; justify-content: space-between; gap: 10px;
+  padding: 14px 16px; border-bottom: 1px solid var(--line);
+}
+.panel-title { font-size: 14.5px; font-weight: 600; display: flex; align-items: center; gap: 8px; }
+.panel-title::before {
+  content: ""; width: 3px; height: 14px; border-radius: 2px;
+  background: linear-gradient(180deg, #2b8bf0, #22c8dc);
+}
+.panel-sub { font-size: 11.5px; color: var(--muted); font-weight: 400; margin-left: 4px; }
+.panel-body { padding: 16px; }
+.muted { color: var(--muted); }
+.tnum { font-variant-numeric: tabular-nums; }
+
+.tag {
+  display: inline-flex; align-items: center; gap: 4px; height: 22px; padding: 0 8px;
+  border-radius: 6px; font-size: 11.5px; white-space: nowrap; line-height: 1;
+  background: #eef3f9; color: #5b7391;
+}
+.tag::before { content: ""; width: 5px; height: 5px; border-radius: 50%; background: currentColor; }
+.tag-red { background: #fdecee; color: #d63145; }
+.tag-orange { background: #fff3e3; color: #d7770c; }
+.tag-blue { background: #eaf2ff; color: #1a68c9; }
+.tag-yellow { background: #fdf6db; color: #a8860a; }
+.tag-green { background: #e7f7ef; color: #0b8a5c; }
+.tag-teal { background: #e4f6f8; color: #0a7d8b; }
+.tag-gray { background: #eff2f6; color: #6c7f94; }
+.tag-cyan { background: #e4f8fb; color: #07869a; }
+.tag.solid-red { background: #e5384a; color: #fff; }
+.tag.solid-red::before { background: #fff; }
+
+.kpi-row { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; margin-bottom: 14px; }
+.kpi {
+  background: #fff; border: 1px solid var(--line); border-radius: 12px; padding: 13px 15px;
+  box-shadow: var(--shadow-sm); position: relative; overflow: hidden;
+}
+.kpi::after {
+  content: ""; position: absolute; right: -20px; top: -24px; width: 76px; height: 76px;
+  border-radius: 50%; background: radial-gradient(circle, rgba(35, 125, 230, .09), transparent 70%);
+}
+.kpi-label { font-size: 12px; color: var(--muted); display: flex; justify-content: space-between; align-items: center; }
+.kpi-value { font-size: 26px; font-weight: 700; margin-top: 6px; letter-spacing: .5px; }
+.kpi-value small { font-size: 12px; font-weight: 400; color: var(--muted); margin-left: 3px; }
+.kpi-foot { font-size: 11px; color: var(--muted); margin-top: 4px; }
+.kpi-value.danger { color: var(--danger); }
+.kpi-value.warn { color: #e8890f; }
+.kpi-value.ok { color: var(--ok); }
+
+/* ---------- 表格 ---------- */
+.tbl-wrap { overflow: auto; border-radius: 0 0 var(--radius) var(--radius); }
+table.tbl { width: 100%; border-collapse: separate; border-spacing: 0; font-size: 12.8px; }
+.tbl th {
+  text-align: left; font-weight: 500; color: #6e849c; background: #f7fafd;
+  padding: 10px 12px; white-space: nowrap; border-bottom: 1px solid var(--line);
+  position: sticky; top: 0; z-index: 2; font-size: 12px;
+}
+.tbl td { padding: 11px 12px; border-bottom: 1px solid #eef3f9; vertical-align: middle; color: #27415d; }
+.tbl tbody tr { transition: background .15s; }
+.tbl tbody tr:hover { background: #f8fbff; }
+.tbl tbody tr:last-child td { border-bottom: 0; }
+.tbl .link-id { color: var(--brand); font-variant-numeric: tabular-nums; }
+.tbl th.num, .tbl td.num { text-align: right; font-variant-numeric: tabular-nums; }
+.cell-sub { display: block; font-size: 11px; color: var(--muted); margin-top: 2px; }
+.table-actions { display: flex; gap: 4px; }
+.row-overdue { background: #fff9f5; }
+.row-overdue:hover { background: #fff4ed !important; }
+.row-overdue td:first-child { border-left: 3px solid #ef8a1c; }
+
+.pager { display: flex; align-items: center; justify-content: space-between; padding: 12px 16px; font-size: 12px; color: var(--muted); border-top: 1px solid var(--line); }
+.pager-btns { display: flex; gap: 5px; }
+.pager-btns button {
+  min-width: 28px; height: 28px; border-radius: 7px; border: 1px solid var(--line); background: #fff;
+  color: var(--ink-2); font-size: 12px; padding: 0 8px;
+}
+.pager-btns button.active { background: var(--brand); border-color: var(--brand); color: #fff; }
+.pager-btns button:hover:not(.active) { border-color: #b9cde2; }
+
+/* 筛选条 */
+.filter-bar {
+  display: flex; flex-wrap: wrap; align-items: center; gap: 10px; padding: 13px 16px;
+  border-bottom: 1px solid var(--line); background: #fbfdff;
+}
+.field { display: flex; align-items: center; gap: 7px; font-size: 12.5px; color: #607792; }
+.input, .select {
+  height: 34px; border: 1px solid #dbe5f0; border-radius: 8px; background: #fff;
+  padding: 0 10px; outline: 0; font-size: 12.5px; color: var(--ink-2); min-width: 118px;
+}
+.input:focus, .select:focus { border-color: #8ab8ef; box-shadow: 0 0 0 3px rgba(35, 125, 230, .1); }
+.input::placeholder { color: #9fb0c2; }
+.filter-bar .spacer { flex: 1; }
+
+/* ---------- 点位详情 ---------- */
+.detail-hero {
+  display: flex; align-items: center; justify-content: space-between; gap: 16px;
+  padding: 15px 18px; margin-bottom: 14px; border-radius: var(--radius);
+  background: linear-gradient(100deg, #0d3d70 0%, #125a96 55%, #0d6f8a 100%);
+  color: #fff; box-shadow: 0 12px 26px rgba(13, 61, 112, .25); position: relative; overflow: hidden;
+}
+.detail-hero::after {
+  content: ""; position: absolute; right: 6%; top: -60%; width: 280px; height: 280px;
+  border-radius: 50%; border: 1px solid rgba(255, 255, 255, .13);
+  box-shadow: 0 0 0 34px rgba(255, 255, 255, .04), 0 0 0 68px rgba(255, 255, 255, .025);
+}
+.dh-main { display: flex; align-items: center; gap: 14px; z-index: 1; }
+.dh-icon {
+  width: 46px; height: 46px; border-radius: 12px; background: rgba(255, 255, 255, .14);
+  display: grid; place-items: center; border: 1px solid rgba(255, 255, 255, .2);
+}
+.dh-main h2 { margin: 0; font-size: 21px; letter-spacing: .5px; }
+.dh-meta { display: flex; flex-wrap: wrap; gap: 14px; margin-top: 7px; font-size: 12px; color: #b8dcf5; }
+.dh-meta b { color: #fff; font-weight: 500; }
+.dh-actions { display: flex; gap: 8px; z-index: 1; }
+.dh-actions .btn-ghost { background: rgba(255, 255, 255, .12); border-color: rgba(255, 255, 255, .25); color: #fff; }
+.dh-actions .btn-ghost:hover { background: rgba(255, 255, 255, .2); }
+.detail-grid { display: grid; grid-template-columns: minmax(0, 1.55fr) minmax(320px, 1fr); gap: 14px; }
+.data-cards { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin-bottom: 12px; }
+.d-card { background: #fff; border: 1px solid var(--line); border-radius: 11px; padding: 12px 14px; box-shadow: var(--shadow-sm); }
+.d-card .dc-label { font-size: 12px; color: var(--muted); display: flex; align-items: center; justify-content: space-between; }
+.d-card .dc-value { font-size: 25px; font-weight: 700; margin-top: 7px; font-variant-numeric: tabular-nums; }
+.d-card .dc-value small { font-size: 11px; font-weight: 400; color: var(--muted); margin-left: 2px; }
+.d-card .dc-sub { font-size: 11px; color: #93a6ba; margin-top: 4px; }
+.d-card.alert-card { border-color: #f8ccd1; background: linear-gradient(180deg, #fff, #fff8f8); }
+.d-card.alert-card .dc-value { color: var(--danger); }
+.trend-tabs { display: flex; gap: 4px; background: #f3f7fb; padding: 3px; border-radius: 8px; }
+.tab-btn {
+  height: 27px; padding: 0 10px; border-radius: 6px; font-size: 12px; color: #6e849c;
+}
+.tab-btn.active { background: #fff; color: var(--brand); box-shadow: 0 1px 5px rgba(20, 60, 100, .12); font-weight: 600; }
+.chart-wrap { padding: 8px 4px 0; }
+.chart-wrap svg { width: 100%; height: auto; }
+.video-side { display: flex; flex-direction: column; }
+.detail-video .cam { height: 238px; }
+.ptz { margin-top: 11px; }
+.ptz-title { display: flex; align-items: center; justify-content: space-between; font-size: 12px; color: #607792; margin-bottom: 8px; }
+.ptz-main { display: flex; gap: 14px; align-items: center; }
+.ptz-pad {
+  width: 116px; height: 116px; display: grid; grid-template-columns: repeat(3, 1fr);
+  grid-template-rows: repeat(3, 1fr); gap: 4px; flex-shrink: 0;
+}
+.ptz-btn {
+  border-radius: 7px; background: #f2f7fc; border: 1px solid #e0eaf5; color: #43648a;
+  display: grid; place-items: center; font-size: 12px; transition: .15s;
+}
+.ptz-btn:hover { background: #e4f0fc; border-color: #b4d4f5; color: var(--brand); }
+.ptz-btn:active { transform: scale(.95); background: #d7e9fb; }
+.ptz-btn.center { font-size: 10.5px; background: #eaf4ff; color: var(--brand); }
+.ptz-side { flex: 1; display: flex; flex-direction: column; gap: 7px; }
+.ptz-zoom { display: flex; gap: 6px; }
+.ptz-zoom .ptz-btn { flex: 1; height: 32px; font-size: 11.5px; font-weight: 500; background: #eaf3fd; border-color: #cfe2f6; color: #2c5c8f; }
+.presets { display: flex; flex-wrap: wrap; gap: 5px; }
+.preset {
+  height: 25px; padding: 0 8px; border-radius: 6px; font-size: 11px; color: #4f6d8c;
+  border: 1px solid #e0eaf5; background: #fbfdff;
+}
+.preset:hover { border-color: #a9cdf2; color: var(--brand); background: #f3f9ff; }
+.ptz-note { font-size: 10.5px; color: #9bacc0; margin-top: 8px; display: flex; align-items: center; gap: 5px; }
+.history-panel { margin-top: 14px; }
+
+/* ---------- 视频轮播 ---------- */
+.video-layout { display: grid; grid-template-columns: minmax(0, 1fr) 300px; gap: 14px; height: calc(100vh - 66px - 96px); min-height: 480px; }
+.video-main { display: flex; flex-direction: column; min-height: 0; }
+.video-toolbar {
+  display: flex; align-items: center; gap: 12px; padding: 11px 14px;
+  border-bottom: 1px solid var(--line); flex-wrap: wrap;
+}
+.seg { display: inline-flex; background: #f1f6fb; padding: 3px; border-radius: 8px; gap: 2px; }
+.seg button { height: 27px; padding: 0 10px; border-radius: 6px; font-size: 12px; color: #66809a; }
+.seg button.active { background: #fff; color: var(--brand); font-weight: 600; box-shadow: 0 1px 5px rgba(20, 60, 100, .13); }
+.switch { display: inline-flex; align-items: center; gap: 7px; font-size: 12.5px; color: #5d748e; cursor: pointer; }
+.switch input { display: none; }
+.switch i {
+  width: 34px; height: 19px; border-radius: 10px; background: #d7e2ee; position: relative; transition: .2s;
+}
+.switch i::after {
+  content: ""; position: absolute; left: 2px; top: 2px; width: 15px; height: 15px; border-radius: 50%;
+  background: #fff; transition: .2s; box-shadow: 0 1px 3px rgba(0, 0, 0, .25);
+}
+.switch input:checked + i { background: var(--brand); }
+.switch input:checked + i::after { transform: translateX(15px); }
+.vgrid { flex: 1; min-height: 0; padding: 12px; display: grid; gap: 10px; }
+.vgrid.split-4 { grid-template-columns: 1fr 1fr; grid-template-rows: 1fr 1fr; }
+.vgrid.split-9 { grid-template-columns: repeat(3, 1fr); grid-template-rows: repeat(3, 1fr); }
+.vgrid.split-1 { grid-template-columns: 1fr; grid-template-rows: 1fr; }
+.vtile {
+  position: relative; border-radius: 11px; overflow: hidden; background: #0a1824;
+  border: 1px solid #dbe6f1; cursor: pointer; min-height: 0;
+}
+.vtile .cam { height: 100%; border-radius: 0; }
+.vtile:hover { box-shadow: 0 0 0 2px rgba(35, 125, 230, .5); }
+.vtile .cam-name { font-size: 12px; }
+.vtile .empty-tile { display: grid; place-items: center; height: 100%; color: #5e7389; font-size: 12px; background: #f6f9fc; }
+.video-aside { display: flex; flex-direction: column; min-height: 0; }
+.playlist { overflow: auto; padding: 8px 10px; flex: 1; min-height: 0; }
+.pl-item { display: flex; align-items: center; gap: 8px; padding: 7px 7px; border-radius: 7px; font-size: 12.5px; color: #36536f; }
+.pl-item:hover { background: #f4f9ff; }
+.pl-item input { accent-color: var(--brand); }
+.pl-item span { flex: 1; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.pl-item em { font-style: normal; font-size: 10px; color: #90a5ba; }
+.video-ptz { padding: 12px 14px; border-top: 1px solid var(--line); }
+.video-ptz h4 { margin: 0 0 9px; font-size: 12.5px; color: #47637f; font-weight: 600; }
+
+/* ---------- 预警研判 ---------- */
+.judge-banner {
+  display: flex; align-items: center; gap: 12px; padding: 12px 16px; margin-bottom: 14px;
+  border-radius: 11px; background: #fff6ec; border: 1px solid #f7ddbf; color: #8a5a16; font-size: 12.5px;
+}
+.judge-banner b { color: #c4760b; }
+.judge-grid { display: grid; grid-template-columns: minmax(0, 1.05fr) minmax(0, 1.15fr) minmax(300px, .95fr); gap: 14px; }
+.info-list { display: grid; grid-template-columns: 1fr 1fr; gap: 1px; background: var(--line); border-radius: 9px; overflow: hidden; }
+.info-row { background: #fff; padding: 9px 11px; }
+.info-row.wide { grid-column: span 2; }
+.info-row span { display: block; font-size: 11px; color: var(--muted); margin-bottom: 3px; }
+.info-row b { font-size: 12.8px; font-weight: 500; color: #1d3a55; word-break: break-all; }
+.raw-box {
+  margin-top: 10px; background: #0d2033; color: #8fd6e2; border-radius: 9px; padding: 10px 12px;
+  font-family: Consolas, "Courier New", monospace; font-size: 11px; line-height: 1.65;
+  max-height: 136px; overflow: auto;
+}
+.raw-box .k { color: #f0b96a; }
+.raw-box .s { color: #9fe6a8; }
+.judge-video .cam { height: 210px; }
+.judge-video .ptz { margin-top: 10px; }
+.radio-cards { display: flex; gap: 9px; margin-bottom: 12px; }
+.radio-card {
+  flex: 1; border: 1px solid #dde8f3; border-radius: 10px; padding: 11px 12px; cursor: pointer;
+  display: flex; gap: 9px; align-items: flex-start; transition: .16s; background: #fff;
+}
+.radio-card:hover { border-color: #b8d4f3; }
+.radio-card input { display: none; }
+.radio-card .rc-dot {
+  width: 15px; height: 15px; border-radius: 50%; border: 2px solid #c6d6e6; margin-top: 1px;
+  flex-shrink: 0; transition: .16s;
+}
+.radio-card b { display: block; font-size: 13px; font-weight: 600; }
+.radio-card small { display: block; font-size: 11px; color: var(--muted); margin-top: 3px; line-height: 1.45; }
+.radio-card.real:has(input:checked) { border-color: #efb1b6; background: #fff7f7; }
+.radio-card.real:has(input:checked) .rc-dot { border-color: var(--danger); box-shadow: inset 0 0 0 3px #fff; background: var(--danger); }
+.radio-card.false:has(input:checked) { border-color: #b9d4f2; background: #f6faff; }
+.radio-card.false:has(input:checked) .rc-dot { border-color: var(--brand); box-shadow: inset 0 0 0 3px #fff; background: var(--brand); }
+.textarea {
+  width: 100%; min-height: 92px; resize: vertical; border: 1px solid #dde8f3; border-radius: 9px;
+  padding: 9px 11px; outline: 0; font-size: 12.5px; line-height: 1.6; color: #27415d;
+}
+.textarea:focus { border-color: #8ab8ef; box-shadow: 0 0 0 3px rgba(35, 125, 230, .1); }
+.textarea::placeholder { color: #a5b4c5; }
+.counter { text-align: right; font-size: 10.5px; color: #9bacc0; margin-top: 4px; }
+.lock-note { display: flex; align-items: center; gap: 6px; font-size: 11.5px; color: #b07407; background: #fff8e9; border: 1px solid #f6e2b8; padding: 7px 10px; border-radius: 7px; margin-top: 10px; }
+.judge-actions { display: flex; gap: 9px; margin-top: 12px; }
+.judge-actions .btn { flex: 1; }
+
+/* ---------- 点位管理 ---------- */
+.toolbar-row { display: flex; align-items: center; gap: 9px; padding: 13px 16px; border-bottom: 1px solid var(--line); flex-wrap: wrap; }
+.toolbar-row .spacer { flex: 1; }
+.drawer-overlay {
+  position: fixed; inset: 0; background: rgba(8, 24, 42, .45); z-index: 90; opacity: 0; visibility: hidden;
+  transition: opacity .22s;
+}
+.drawer-overlay.open { opacity: 1; visibility: visible; }
+.drawer {
+  position: fixed; top: 0; right: 0; bottom: 0; width: 480px; background: #fff; z-index: 91;
+  transform: translateX(100%); transition: transform .28s ease; display: flex; flex-direction: column;
+  box-shadow: -20px 0 50px rgba(10, 30, 55, .18);
+}
+.drawer.open { transform: none; }
+.drawer-head { padding: 17px 20px; border-bottom: 1px solid var(--line); display: flex; justify-content: space-between; align-items: center; }
+.drawer-head h3 { margin: 0; font-size: 16px; }
+.drawer-head p { margin: 4px 0 0; font-size: 11.5px; color: var(--muted); }
+.drawer-body { flex: 1; overflow: auto; padding: 16px 20px 24px; }
+.drawer-foot { padding: 13px 20px; border-top: 1px solid var(--line); display: flex; justify-content: flex-end; gap: 9px; }
+.form-section { font-size: 12px; color: #8a9db1; letter-spacing: 1px; margin: 18px 0 9px; display: flex; align-items: center; gap: 8px; }
+.form-section::after { content: ""; flex: 1; height: 1px; background: #edf2f8; }
+.form-section:first-child { margin-top: 0; }
+.form-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 11px; }
+.form-field { display: flex; flex-direction: column; gap: 6px; font-size: 12.5px; color: #47637f; }
+.form-field.wide { grid-column: span 2; }
+.form-field label { font-weight: 500; }
+.form-field label i { color: var(--danger); font-style: normal; margin-left: 2px; }
+.form-field .input, .form-field .select { width: 100%; height: 36px; }
+.form-hint { font-size: 10.5px; color: #9bacc0; }
+.map-pick {
+  height: 112px; border-radius: 9px; border: 1px dashed #b7cde3; background:
+    radial-gradient(circle at 30% 30%, rgba(35, 125, 230, .08), transparent 55%),
+    repeating-linear-gradient(0deg, #f6faff 0 24px, #eef5fc 24px 25px),
+    repeating-linear-gradient(90deg, #f6faff 0 24px, #eef5fc 24px 25px);
+  display: grid; place-items: center; color: #7c95ae; font-size: 12px; cursor: crosshair; position: relative; overflow: hidden;
+}
+.map-pick .pin {
+  position: absolute; left: 58%; top: 40%; width: 12px; height: 12px; border-radius: 50%;
+  background: var(--brand); border: 2px solid #fff; box-shadow: 0 0 0 6px rgba(35, 125, 230, .16);
+}
+
+/* ---------- 人员队伍 ---------- */
+.team-layout { display: grid; grid-template-columns: 320px minmax(0, 1fr); gap: 14px; }
+.team-item { padding: 11px 13px; border-radius: 9px; cursor: pointer; border: 1px solid transparent; margin-bottom: 4px; }
+.team-item:hover { background: #f6faff; }
+.team-item.active { background: #eef5ff; border-color: #cfe2f8; }
+.team-item h4 { margin: 0; font-size: 13.5px; display: flex; justify-content: space-between; }
+.team-item p { margin: 4px 0 0; font-size: 11.5px; color: var(--muted); }
+.team-item .cnt { font-size: 11px; color: #7b90a7; font-weight: 400; }
+.team-item .team-meta { display: flex; gap: 10px; margin-top: 5px; font-size: 11px; color: #90a5ba; }
+
+/* ---------- 统计分析 ---------- */
+.stats-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 14px; flex-wrap: wrap; }
+.stats-filters { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+.chart-grid { display: grid; grid-template-columns: 1.5fr 1fr; gap: 14px; margin-top: 14px; }
+.chart-card .panel-body { padding: 10px 14px 14px; }
+.chart-legend { display: flex; gap: 14px; font-size: 11.5px; color: #6e849c; flex-wrap: wrap; }
+.chart-legend i { display: inline-block; width: 8px; height: 8px; border-radius: 2px; margin-right: 5px; }
+.donut-box { display: flex; align-items: center; gap: 18px; padding: 10px 4px; }
+.donut-box svg { flex-shrink: 0; }
+.donut-legend { flex: 1; display: flex; flex-direction: column; gap: 9px; }
+.donut-legend .dl-row { display: flex; align-items: center; justify-content: space-between; font-size: 12px; color: #5b748d; }
+.donut-legend .dl-name { display: flex; align-items: center; gap: 7px; }
+.donut-legend i { width: 8px; height: 8px; border-radius: 2px; }
+.donut-legend b { font-variant-numeric: tabular-nums; color: #1d3a55; font-weight: 600; }
+.bar-list { display: flex; flex-direction: column; gap: 11px; padding: 8px 4px 4px; }
+.bar-row { display: grid; grid-template-columns: 108px 1fr 34px; align-items: center; gap: 10px; font-size: 11.5px; color: #5b748d; }
+.bar-track { display: block; height: 8px; border-radius: 5px; background: #f0f5fa; overflow: hidden; }
+.bar-fill { display: block; height: 100%; border-radius: 5px; background: linear-gradient(90deg, #2b8bf0, #22c8dc); }
+.bar-row b { text-align: right; color: #1d3a55; font-variant-numeric: tabular-nums; }
+
+/* ---------- 手机端 ---------- */
+.mobile-wrap {
+  min-height: calc(100vh - 66px); padding: 26px 22px 44px;
+  background:
+    radial-gradient(900px 400px at 50% -10%, rgba(35, 125, 230, .12), transparent 60%),
+    #eef3f9;
+}
+.mobile-head { max-width: 1480px; margin: 0 auto 22px; display: flex; align-items: flex-end; justify-content: space-between; gap: 16px; flex-wrap: wrap; }
+.mobile-head h1 { margin: 0; font-size: 21px; }
+.mobile-head p { margin: 5px 0 0; color: var(--muted); font-size: 12.5px; }
+.mobile-note { font-size: 11.5px; color: #7b90a7; background: #fff; border: 1px solid var(--line); border-radius: 20px; padding: 6px 13px; }
+.phones { display: flex; flex-wrap: wrap; gap: 26px; justify-content: center; align-items: flex-start; max-width: 1560px; margin: 0 auto; }
+.phone-col { width: 310px; }
+.device {
+  width: 310px; height: 650px; border-radius: 42px; padding: 9px;
+  background: linear-gradient(160deg, #1a2431, #060b12);
+  box-shadow: 0 26px 60px rgba(12, 35, 65, .28), inset 0 0 0 1px rgba(255, 255, 255, .08);
+  position: relative;
+}
+.device::before {
+  content: ""; position: absolute; top: 13px; left: 50%; transform: translateX(-50%);
+  width: 96px; height: 22px; border-radius: 12px; background: #060b12; z-index: 5;
+}
+.device::after {
+  content: ""; position: absolute; bottom: 14px; left: 50%; transform: translateX(-50%);
+  width: 100px; height: 4px; border-radius: 3px; background: rgba(255, 255, 255, .28); z-index: 5;
+}
+.device-screen {
+  height: 100%; border-radius: 34px; overflow: hidden; background: #f2f6fb;
+  display: flex; flex-direction: column; position: relative;
+}
+.p-status {
+  height: 34px; display: flex; align-items: flex-end; justify-content: space-between;
+  padding: 0 20px 5px; font-size: 10.5px; color: #fff; background: #0d4b86; flex-shrink: 0;
+  font-variant-numeric: tabular-nums;
+}
+/* 微信小程序胶囊按钮 */
+.wx-capsule {
+  display: inline-flex; align-items: center; gap: 7px; height: 23px; padding: 0 9px;
+  border-radius: 12px; border: 1px solid rgba(255, 255, 255, .45);
+  background: rgba(255, 255, 255, .1); color: #fff; font-size: 12px; line-height: 1;
+  font-weight: 600; letter-spacing: .5px; backdrop-filter: blur(4px); flex-shrink: 0;
+}
+.wx-capsule .sep { width: 1px; height: 11px; background: rgba(255, 255, 255, .38); display: block; }
+.wx-capsule i { font-style: normal; display: inline-flex; align-items: center; justify-content: center; }
+.p-appbar {
+  background: linear-gradient(135deg, #0e4e8c, #1473b8); color: #fff; padding: 6px 16px 13px;
+  flex-shrink: 0; position: relative;
+}
+.p-appbar .bar-top { display: flex; align-items: center; justify-content: space-between; height: 24px; font-size: 12px; }
+.p-appbar h2 { margin: 8px 0 0; font-size: 17px; font-weight: 600; letter-spacing: .5px; }
+.p-appbar p { margin: 3px 0 0; font-size: 10.5px; color: #b5d8f5; }
+.p-body { flex: 1; overflow: auto; padding: 12px; min-height: 0; }
+.p-tabbar {
+  height: 52px; flex-shrink: 0; display: flex; border-top: 1px solid #e7eef6; background: #fff;
+  padding-bottom: 6px;
+}
+.p-tabbar button { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; font-size: 9.5px; color: #93a5b8; }
+.p-tabbar button.active { color: var(--brand); }
+.p-tabbar svg { opacity: .9; }
+.p-label { text-align: center; margin-top: 12px; font-size: 12px; color: #6e849c; display: flex; align-items: center; justify-content: center; gap: 7px; }
+.p-label b { color: #27415d; font-weight: 600; }
+.p-summary { display: grid; grid-template-columns: 1fr 1fr; gap: 9px; margin-bottom: 12px; }
+.p-sum { background: linear-gradient(145deg, #0f5a9c, #1679b9); border-radius: 12px; padding: 11px 12px; color: #fff; }
+.p-sum.amber { background: linear-gradient(145deg, #b9690e, #e09428); }
+.p-sum b { display: block; font-size: 23px; line-height: 1.1; font-variant-numeric: tabular-nums; }
+.p-sum span { font-size: 10.5px; opacity: .85; }
+.p-section-title { font-size: 11.5px; color: #7b90a7; margin: 4px 2px 8px; display: flex; justify-content: space-between; }
+.p-msg {
+  background: #fff; border-radius: 11px; padding: 11px 12px; margin-bottom: 8px;
+  box-shadow: 0 2px 8px rgba(20, 50, 85, .05); border: 1px solid #edf2f8; position: relative;
+}
+.p-msg.unread { border-color: #f6cdd2; }
+.p-msg .pm-top { display: flex; align-items: center; justify-content: space-between; gap: 6px; }
+.p-msg h4 { margin: 0; font-size: 13px; display: flex; align-items: center; gap: 6px; }
+.p-redot { width: 6px; height: 6px; border-radius: 50%; background: #e5384a; }
+.p-msg .pm-time { font-size: 10px; color: #9bacc0; }
+.p-msg p { margin: 5px 0 6px; font-size: 11.5px; color: #6e849c; line-height: 1.5; }
+.p-msg .pm-foot { display: flex; align-items: center; justify-content: space-between; font-size: 10px; color: #9bacc0; }
+.p-msg .tag { height: 19px; font-size: 10px; padding: 0 6px; }
+
+.p-login { background: linear-gradient(180deg, #0a3765 0%, #0f5d9c 45%, #f2f6fb 45.2%, #f2f6fb 100%); position: relative; }
+.p-login .p-status { background: transparent; }
+.p-login > .wx-capsule { position: absolute; top: 41px; right: 13px; z-index: 6; }
+.wx-sub {
+  display: flex; align-items: center; gap: 8px; margin-bottom: 10px; padding: 8px 10px;
+  background: #f0faf5; border: 1px solid #c9efdc; border-radius: 10px;
+}
+.wx-sub-badge {
+  flex-shrink: 0; padding: 3px 5px; border-radius: 4px; background: #d9f5e8;
+  color: #07824f; font-size: 9px; font-weight: 600;
+}
+.wx-sub-main { flex: 1; min-width: 0; line-height: 1.35; }
+.wx-sub-main b { display: block; font-size: 10.5px; color: #1a5c40; font-weight: 600; }
+.wx-sub-main span { display: block; font-size: 9px; color: #5d8a75; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.wx-sub button { font-size: 10px; color: #07824f; flex-shrink: 0; }
+.login-hero { padding: 30px 24px 16px; color: #fff; text-align: center; }
+.login-logo {
+  width: 54px; height: 54px; border-radius: 15px; margin: 0 auto 12px;
+  background: linear-gradient(145deg, #2c91f5, #22c8dc); display: grid; place-items: center;
+  box-shadow: 0 8px 22px rgba(20, 100, 170, .45);
+}
+.login-hero h3 { margin: 0; font-size: 17px; letter-spacing: 1px; }
+.login-hero p { margin: 6px 0 0; font-size: 11px; color: #b6d9f6; letter-spacing: .5px; }
+.login-card { margin: 0 18px; background: #fff; border-radius: 15px; padding: 20px 18px; box-shadow: 0 12px 30px rgba(15, 60, 105, .12); }
+.login-field { margin-bottom: 13px; }
+.login-field label { display: block; font-size: 11.5px; color: #6e849c; margin-bottom: 6px; }
+.login-field input {
+  width: 100%; height: 40px; border: 1px solid #e1eaf4; background: #f8fbfe; border-radius: 9px;
+  padding: 0 12px; font-size: 13px; outline: 0;
+}
+.login-field input:focus { border-color: #8ab8ef; background: #fff; }
+.code-row { display: flex; gap: 8px; }
+.code-row button { flex-shrink: 0; width: 96px; border-radius: 9px; border: 1px solid #cfe2f7; background: #f2f8ff; color: var(--brand); font-size: 11.5px; }
+.p-btn {
+  width: 100%; height: 42px; border-radius: 10px; background: linear-gradient(135deg, #1b78e6, #1279b5);
+  color: #fff; font-size: 14px; letter-spacing: 2px; box-shadow: 0 8px 18px rgba(20, 110, 190, .28);
+}
+.p-btn:active { transform: scale(.99); }
+.login-tip { text-align: center; font-size: 10.5px; color: #9bacc0; margin: 14px 0 0; }
+.login-privacy { text-align: center; font-size: 9.5px; color: #9bacc0; margin: 11px 0 0; line-height: 1.6; }
+.login-privacy u { color: #1667d9; text-decoration: none; }
+.login-alt { text-align: center; margin-top: 11px; }
+.login-alt button { font-size: 11px; color: #6e849c; }
+.login-alt button:hover { color: #1667d9; }
+.login-footer { text-align: center; font-size: 10px; color: #90a5ba; margin-top: 22px; line-height: 1.7; }
+
+.p-detail-card { background: #fff; border-radius: 12px; padding: 13px; box-shadow: 0 2px 10px rgba(20, 50, 85, .05); margin-bottom: 10px; }
+.p-detail-card h3 { margin: 0 0 2px; font-size: 15px; display: flex; justify-content: space-between; align-items: center; }
+.p-detail-card .sub { font-size: 10.5px; color: #9bacc0; }
+.p-warn-banner {
+  margin-top: 10px; border-radius: 9px; padding: 9px 11px; font-size: 11.5px; line-height: 1.6;
+  background: #fff4f4; border: 1px solid #f7d3d6; color: #a83244;
+}
+.p-data-row { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; margin-top: 10px; }
+.p-data { background: #f7fafd; border-radius: 8px; padding: 7px 8px; }
+.p-data span { display: block; font-size: 9.5px; color: #90a5ba; }
+.p-data b { font-size: 15px; font-variant-numeric: tabular-nums; }
+.p-data b i { font-style: normal; font-size: 9px; color: #90a5ba; font-weight: 400; }
+.p-timeline { margin-top: 10px; border-top: 1px dashed #e7eef6; padding-top: 9px; }
+.p-tl-item { display: flex; gap: 8px; font-size: 10.5px; color: #7b90a7; padding: 3px 0; }
+.p-tl-item i { width: 6px; height: 6px; border-radius: 50%; background: #29a97a; margin-top: 4px; flex-shrink: 0; }
+.p-tl-item b { color: #3d5874; font-weight: 500; }
+.p-form-card { background: #fff; border-radius: 12px; padding: 13px; box-shadow: 0 2px 10px rgba(20, 50, 85, .05); }
+.p-form-card h4 { margin: 0 0 10px; font-size: 13px; display: flex; align-items: center; gap: 6px; }
+.p-opt-row { display: flex; gap: 6px; margin-bottom: 11px; }
+.p-opt {
+  flex: 1; text-align: center; font-size: 11.5px; padding: 8px 4px; border-radius: 8px;
+  border: 1px solid #e1eaf4; color: #5b748d; background: #fbfdff; cursor: pointer;
+}
+.p-opt.active { border-color: #2b8bf0; background: #eef6ff; color: var(--brand); font-weight: 600; }
+.p-textarea {
+  width: 100%; min-height: 66px; border: 1px solid #e1eaf4; border-radius: 8px; padding: 8px 10px;
+  font-size: 11.5px; outline: 0; resize: none; color: #27415d; background: #fbfdff;
+}
+.p-textarea:focus { border-color: #8ab8ef; background: #fff; }
+.p-photos { display: flex; gap: 7px; margin: 9px 0 11px; }
+.p-photo {
+  width: 56px; height: 56px; border-radius: 8px; border: 1px dashed #c6d8e9; background: #f7fafd;
+  display: grid; place-items: center; color: #9bacc0; font-size: 18px;
+}
+.p-photo.filled { border-style: solid; border-color: #d7e6f4; background: linear-gradient(160deg, #2a6d8c, #17405a); color: #cfe9f7; font-size: 9px; }
+.p-submit { width: 100%; height: 38px; border-radius: 9px; background: var(--brand); color: #fff; font-size: 13px; }
+.p-success { display: none; text-align: center; padding: 34px 16px; }
+.p-success.show { display: block; }
+.p-success .ok-ring {
+  width: 64px; height: 64px; border-radius: 50%; background: #e7f7ef; color: #12a06a;
+  display: grid; place-items: center; margin: 0 auto 14px; font-size: 26px;
+}
+.p-success h3 { margin: 0 0 6px; font-size: 16px; }
+.p-success p { margin: 0; font-size: 11.5px; color: #7b90a7; line-height: 1.6; }
+.p-point-card { background: #fff; border-radius: 11px; padding: 11px 12px; margin-bottom: 8px; box-shadow: 0 2px 8px rgba(20, 50, 85, .05); }
+.p-point-card h4 { margin: 0; font-size: 13px; display: flex; justify-content: space-between; align-items: center; }
+.p-point-card .meta { display: flex; gap: 10px; margin-top: 7px; font-size: 10.5px; color: #7b90a7; }
+.p-point-card .meta b { color: #27415d; font-size: 12px; font-variant-numeric: tabular-nums; }
+.p-point-card .meta b i { font-style: normal; font-size: 9px; color: #9bacc0; font-weight: 400; }
+
+/* ---------- 弹窗与提示 ---------- */
+.modal-overlay {
+  position: fixed; inset: 0; z-index: 100; background: rgba(8, 24, 42, .48);
+  display: flex; align-items: center; justify-content: center; padding: 20px;
+  opacity: 0; visibility: hidden; transition: opacity .2s;
+}
+.modal-overlay.open { opacity: 1; visibility: visible; }
+.modal {
+  width: 440px; max-width: 100%; max-height: 84vh; overflow: auto; background: #fff; border-radius: 15px;
+  box-shadow: 0 30px 70px rgba(6, 25, 45, .35); transform: translateY(8px); transition: transform .22s;
+}
+.modal-overlay.open .modal { transform: none; }
+.modal-head { padding: 17px 20px 12px; display: flex; justify-content: space-between; align-items: flex-start; }
+.modal-head h3 { margin: 0; font-size: 16px; }
+.modal-head p { margin: 5px 0 0; font-size: 12px; color: var(--muted); }
+.modal-body { padding: 4px 20px 18px; font-size: 13px; color: #3d5874; line-height: 1.7; }
+.modal-foot { padding: 12px 20px 18px; display: flex; justify-content: flex-end; gap: 9px; }
+.modal-close { color: #93a5b8; font-size: 18px; padding: 2px 5px; border-radius: 6px; }
+.modal-close:hover { background: #f2f6fb; }
+.confirm-summary { background: #f7fafd; border: 1px solid #e8f0f8; border-radius: 10px; padding: 11px 13px; margin-top: 10px; font-size: 12.5px; }
+.confirm-summary div { display: flex; justify-content: space-between; padding: 3px 0; }
+.confirm-summary span { color: var(--muted); }
+.modal .detail-timeline { display: flex; flex-direction: column; gap: 0; margin-top: 6px; }
+.tl-item { display: grid; grid-template-columns: 62px 16px 1fr; gap: 8px; font-size: 12px; color: #5b748d; }
+.tl-item .tl-time { color: #93a5b8; font-size: 11px; padding-top: 2px; font-variant-numeric: tabular-nums; }
+.tl-item .tl-dot { position: relative; display: flex; justify-content: center; }
+.tl-item .tl-dot::before { content: ""; width: 8px; height: 8px; border-radius: 50%; background: #2b8bf0; margin-top: 5px; z-index: 1; }
+.tl-item .tl-dot::after { content: ""; position: absolute; top: 13px; bottom: -8px; width: 1px; background: #dbe7f2; }
+.tl-item:last-child .tl-dot::after { display: none; }
+.tl-item .tl-text { padding-bottom: 14px; }
+.tl-item .tl-text b { display: block; color: #27415d; font-weight: 600; font-size: 12.5px; }
+.tl-item .tl-text small { font-size: 11px; color: #93a5b8; }
+
+#toast-wrap {
+  position: fixed; left: 50%; bottom: 34px; transform: translateX(-50%); z-index: 200;
+  display: flex; flex-direction: column; gap: 8px; align-items: center; pointer-events: none;
+}
+.toast {
+  display: flex; align-items: center; gap: 8px; background: rgba(12, 34, 55, .94); color: #eaf4ff;
+  padding: 10px 16px; border-radius: 10px; font-size: 12.5px; box-shadow: 0 12px 30px rgba(4, 20, 36, .4);
+  animation: toastIn .25s ease; border: 1px solid rgba(90, 160, 225, .3);
+}
+.toast.ok::before { content: "✓"; color: #3ee0a0; font-weight: 700; }
+.toast.warn::before { content: "!"; color: #ffb85c; font-weight: 700; }
+.toast.error::before { content: "×"; color: #ff7a88; font-weight: 700; }
+@keyframes toastIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: none; } }
+
+/* ---------- 响应式 ---------- */
+@media (max-width: 1400px) {
+  .map-layout { grid-template-columns: 262px minmax(460px, 1fr) 288px; }
+  .brand-text small { display: none; }
+  .nav-btn { padding: 0 11px; font-size: 13px; }
+  .clock-date { display: none; }
+}
+@media (max-width: 1180px) {
+  .map-layout { grid-template-columns: 240px minmax(0, 1fr); }
+  .map-side.right { display: none; }
+  .detail-grid, .judge-grid { grid-template-columns: 1fr; }
+  .video-layout { grid-template-columns: 1fr; height: auto; }
+  .video-aside { flex-direction: row; }
+  .chart-grid { grid-template-columns: 1fr; }
+  .kpi-row { grid-template-columns: repeat(2, 1fr); }
+  .team-layout { grid-template-columns: 1fr; }
+  .nav-btn .nav-text { display: none; }
+}
+@media (max-width: 900px) {
+  .top-actions .clock, .top-actions .user { display: none; }
+  .map-layout { grid-template-columns: 1fr; }
+  .map-side.left { display: none; }
+  .data-cards, .form-grid { grid-template-columns: 1fr; }
+  .form-field.wide { grid-column: span 1; }
+  .page { padding: 14px 12px 30px; }
+  .modal { width: 100%; }
+  .drawer { width: 100%; }
+}
+
+</style>
+</head>
+<body>
+
+<svg style="display:none" aria-hidden="true">
+  <symbol id="ico-drop" viewBox="0 0 24 24"><path d="M12 2.7c3.6 4.4 6.4 8 6.4 11.2A6.4 6.4 0 0 1 12 20.3a6.4 6.4 0 0 1-6.4-6.4C5.6 10.7 8.4 7.1 12 2.7Z" fill="currentColor"/><path d="M9.2 14.2a2.9 2.9 0 0 0 2.9 2.9" stroke="#fff" stroke-width="1.4" fill="none" stroke-linecap="round" opacity=".7"/></symbol>
+  <symbol id="ico-search" viewBox="0 0 24 24"><circle cx="11" cy="11" r="6.4" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="m16 16 4 4" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></symbol>
+  <symbol id="ico-volume" viewBox="0 0 24 24"><path d="M4 9.5h3.4L12 5.6v12.8L7.4 14.5H4z" fill="currentColor"/><path d="M15.5 9a4.4 4.4 0 0 1 0 6M18 6.6a8 8 0 0 1 0 10.8" stroke="currentColor" stroke-width="1.8" fill="none" stroke-linecap="round"/></symbol>
+  <symbol id="ico-mute" viewBox="0 0 24 24"><path d="M4 9.5h3.4L12 5.6v12.8L7.4 14.5H4z" fill="currentColor"/><path d="m15.5 9.5 5 5m0-5-5 5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></symbol>
+  <symbol id="ico-camera" viewBox="0 0 24 24"><rect x="3" y="6.5" width="12.5" height="11" rx="2.4" fill="none" stroke="currentColor" stroke-width="1.7"/><path d="m15.5 10.4 5-2.7v8.6l-5-2.7z" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/></symbol>
+  <symbol id="ico-pin" viewBox="0 0 24 24"><path d="M12 21s6.5-5.6 6.5-11A6.5 6.5 0 0 0 5.5 10c0 5.4 6.5 11 6.5 11Z" fill="none" stroke="currentColor" stroke-width="1.7"/><circle cx="12" cy="10" r="2.4" fill="currentColor"/></symbol>
+  <symbol id="ico-phone" viewBox="0 0 24 24"><path d="M7 3.5h10a2 2 0 0 1 2 2v13a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2v-13a2 2 0 0 1 2-2Z" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M10 18h4" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></symbol>
+  <symbol id="ico-download" viewBox="0 0 24 24"><path d="M12 4v10m0 0 3.6-3.6M12 14l-3.6-3.6" stroke="currentColor" stroke-width="1.7" fill="none" stroke-linecap="round" stroke-linejoin="round"/><path d="M5 17.5v1.5h14v-1.5" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></symbol>
+  <symbol id="ico-close" viewBox="0 0 24 24"><path d="m6 6 12 12M18 6 6 18" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></symbol>
+  <symbol id="ico-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></symbol>
+  <symbol id="ico-warn" viewBox="0 0 24 24"><path d="M12 3.8 21 20H3z" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/><path d="M12 9.5v4.4" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/><circle cx="12" cy="17" r="1" fill="currentColor"/></symbol>
+  <symbol id="ico-back" viewBox="0 0 24 24"><path d="M14.5 5 8 12l6.5 7" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+  <symbol id="ico-msg" viewBox="0 0 24 24"><path d="M4 5.5h16v11H9l-5 4z" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/><path d="M8 9.5h8M8 12.5h5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></symbol>
+  <symbol id="ico-user" viewBox="0 0 24 24"><circle cx="12" cy="8.5" r="3.4" fill="none" stroke="currentColor" stroke-width="1.7"/><path d="M5 20c.8-3.6 3.5-5.4 7-5.4s6.2 1.8 7 5.4" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></symbol>
+</svg>
+
+<header class="topbar">
+  <div class="brand">
+    <div class="brand-mark"><svg width="21" height="21" style="color:#fff"><use href="#ico-drop"/></svg></div>
+    <div class="brand-text">
+      <strong>水文监测预警平台</strong>
+      <small>HYDROLOGICAL MONITORING &amp; WARNING PLATFORM</small>
+    </div>
+  </div>
+
+  <nav class="nav" id="mainNav">
+    <button class="nav-btn active" data-view="map">地图监控</button>
+    <button class="nav-btn" data-view="video">视频轮播</button>
+    <button class="nav-btn" data-view="warnings">预警管理 <em class="nav-badge" id="navAlertCount">2</em></button>
+    <button class="nav-btn" data-view="points">点位管理</button>
+    <button class="nav-btn" data-view="team">人员队伍</button>
+    <button class="nav-btn" data-view="stats">统计分析</button>
+    <button class="nav-btn" data-view="mobile">小程序演示</button>
+  </nav>
+
+  <div class="top-actions">
+    <div class="clock">
+      <div class="clock-time" id="clockTime">09:16:42</div>
+      <div class="clock-date" id="clockDate">2026年12月3日 星期四</div>
+    </div>
+    <button class="alert-pill" data-view="warnings"><span class="live-dot">当前预警</span><b id="navAlertBadge">2</b></button>
+    <button class="icon-btn on" id="soundBtn" title="预警提示音开关">
+      <svg width="17" height="17"><use href="#ico-volume" id="soundIcon"/></svg>
+    </button>
+    <div class="user"><span class="avatar">值</span>值班员</div>
+  </div>
+</header>
+
+<main>
+  <!-- ================= 地图监控 ================= -->
+  <section class="view active" id="view-map">
+    <div class="map-layout">
+      <aside class="map-side left">
+        <div class="side-title"><b>运行态势</b><span class="live-dot">实时</span></div>
+        <div class="mini-stats">
+          <div class="mini-stat">
+            <div class="ms-value" id="statOnline">正常<small>运行</small></div>
+            <div class="ms-label">在线点位</div>
+          </div>
+          <div class="mini-stat">
+            <div class="ms-value danger" id="statAlert">2</div>
+            <div class="ms-label">预警中点位</div>
+          </div>
+          <div class="mini-stat wide">
+            <div>
+              <div class="ms-value" id="statRate">97.5<small>%</small></div>
+              <div class="ms-label">设备在线率 · 实时</div>
+            </div>
+            <svg class="ms-spark" viewBox="0 0 88 26" preserveAspectRatio="none">
+              <path d="M0 20 10 17 20 18 30 12 40 14 50 9 60 11 70 6 80 8 88 4" fill="none" stroke="#22c8dc" stroke-width="1.6"/>
+              <path d="M0 20 10 17 20 18 30 12 40 14 50 9 60 11 70 6 80 8 88 4V26H0Z" fill="rgba(34,200,220,.13)"/>
+            </svg>
+          </div>
+        </div>
+
+        <div class="side-panel">
+          <div class="side-title"><b>预警动态</b><span class="live-dot">LIVE</span></div>
+          <div class="feed-list" id="alertFeed"></div>
+        </div>
+        <div class="side-foot">
+          数据来源：厂家平台汇聚计算后推送<br>
+          监测上报延迟 ≤ 60s · 预警展示延迟 ≤ 30s
+        </div>
+      </aside>
+
+      <div class="map-stage" id="mapStage">
+        <div class="map-topbar">
+          <div class="search-field">
+            <svg width="14" height="14" style="color:#9dbcd6"><use href="#ico-search"/></svg>
+            <input id="mapSearch" placeholder="搜索点位 / 街镇名称">
+          </div>
+          <div class="chips" id="mapFilter">
+            <button class="chip active" data-filter="all">全部</button>
+            <button class="chip" data-filter="alert">预警中</button>
+            <button class="chip" data-filter="normal">正常</button>
+            <button class="chip" data-filter="offline">离线</button>
+          </div>
+          <div class="spacer"></div>
+          <button class="btn btn-light" id="voiceBtn" title="预警语音播报开关"><svg width="14" height="14" style="vertical-align:-2px;margin-right:4px"><use href="#ico-volume" id="voiceIcon"/></svg><span id="voiceLabel">语音播报 开</span></button>
+          <button class="btn btn-light" id="simulateBtn">＋ 模拟预警推送</button>
+        </div>
+
+        <svg id="regionMap" viewBox="0 0 1000 660" preserveAspectRatio="xMidYMid meet">
+          <defs>
+            <linearGradient id="landGrad" x1="0" y1="0" x2="1" y2="1">
+              <stop offset="0" stop-color="#123f5d"/>
+              <stop offset=".55" stop-color="#0d3049"/>
+              <stop offset="1" stop-color="#0a2438"/>
+            </linearGradient>
+            <pattern id="gridPat" width="40" height="40" patternUnits="userSpaceOnUse">
+              <path d="M40 0H0V40" fill="none" stroke="rgba(90,160,220,.09)" stroke-width="1"/>
+            </pattern>
+            <filter id="riverGlow" x="-20%" y="-20%" width="140%" height="140%">
+              <feGaussianBlur stdDeviation="2.4" result="b"/>
+              <feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge>
+            </filter>
+          </defs>
+          <rect width="1000" height="660" fill="#061a2e"/>
+          <rect width="1000" height="660" fill="url(#gridPat)"/>
+          <g id="mapWorld">
+            <path class="region" d="M300 95C380 60 520 70 610 100c110 30 190 80 230 160 30 70 10 160-50 230-50 60-140 100-230 95-60 15-140 0-210-30-80-30-140-85-165-155-25-70-10-150 30-205 25-40 50-75 85-100Z"/>
+            <path class="region-inner" d="M300 95C380 60 520 70 610 100c110 30 190 80 230 160 30 70 10 160-50 230-50 60-140 100-230 95-60 15-140 0-210-30-80-30-140-85-165-155-25-70-10-150 30-205 25-40 50-75 85-100Z"/>
+            <path class="river" d="M245 128c90 60 120 118 200 158s150 66 218 146c46 54 90 88 148 112" stroke-width="3.4"/>
+            <path class="river" d="M410 108c-8 88 42 130 86 176 52 54 40 118 26 190-8 42-4 84 18 122" stroke-width="2.4"/>
+            <path class="river" d="M268 356c96 22 142 4 214-24 60-24 108-18 158 6 46 22 92 20 138 2" stroke-width="2.2"/>
+            <path class="river" d="M704 168c-6 62 14 112 42 158 34 56 36 118 20 180" stroke-width="1.8"/>
+            <g class="towns">
+              <text class="town-label" x="612" y="178">片区一</text>
+              <text class="town-label" x="512" y="492">片区二</text>
+              <text class="town-label" x="316" y="152">片区三</text>
+              <text class="town-label" x="428" y="96">片区四</text>
+              <text class="town-label" x="466" y="412">片区五</text>
+              <text class="town-label" x="360" y="280">片区六</text>
+              <text class="town-label" x="742" y="280">片区七</text>
+              <text class="town-label" x="288" y="388">片区八</text>
+              <text class="town-label" x="232" y="272">片区九</text>
+              <text class="town-label" x="708" y="152">片区十</text>
+              <text class="town-label" x="596" y="574">片区十一</text>
+              <text class="town-label" x="258" y="472">片区十二</text>
+              <text class="town-label" x="828" y="332">片区十三</text>
+              <text class="town-label" x="772" y="548">片区十四</text>
+              <text class="town-label" x="734" y="336">片区十五</text>
+              <text class="town-label" x="688" y="548">片区十六</text>
+            </g>
+            <text class="region-label" x="292" y="590">示范区域</text>
+            <g id="pointsLayer"></g>
+          </g>
+        </svg>
+
+        <div class="map-popup hidden" id="mapPopup"></div>
+
+        <div class="map-legend">
+          <span class="legend-item"><i class="legend-dot normal"></i>正常点位</span>
+          <span class="legend-item"><i class="legend-dot alert"></i>预警中</span>
+          <span class="legend-item"><i class="legend-dot offline"></i>设备离线</span>
+          <span class="legend-item"><i style="width:16px;height:2px;background:#319cd6"></i>水系</span>
+        </div>
+        <div class="map-zoom">
+          <button data-zoom="in" title="放大">＋</button>
+          <button data-zoom="out" title="缩小">－</button>
+          <button data-zoom="reset" title="复位" style="font-size:12px">复位</button>
+        </div>
+        <div class="map-scale"><span>0</span><i></i><span>5km</span></div>
+        <div class="map-footnote">演示展示代表性点位 · 覆盖水库 / 河道 / 山塘 / 雨量站等类型</div>
+      </div>
+
+      <aside class="map-side right">
+        <div class="side-title"><b>点位实时</b><span class="live-dot">30s 刷新</span></div>
+        <div class="sel-head">
+          <div>
+            <h3 id="selName">监测点 A-01</h3>
+            <p id="selMeta">片区一 · 水库 · P001</p>
+          </div>
+          <span class="tag tag-red" id="selStatus">预警中</span>
+        </div>
+        <div class="data-grid">
+          <div class="data-cell">
+            <span>实时雨量</span>
+            <strong id="selRain">38.6</strong><em>mm/h</em>
+            <span class="sub" id="selRainSub">1h 累计 22.4mm</span>
+          </div>
+          <div class="data-cell over" id="selLevelCell">
+            <span>实时水位</span>
+            <strong id="selLevel">42.80</strong><em>m</em>
+            <span class="sub" id="selLevelSub">阈值 42.00m · 超限</span>
+          </div>
+          <div class="data-cell wide">
+            <span>水压 / 设备状态</span>
+            <strong id="selPressure">396</strong><em>kPa</em>
+            <span class="sub" id="selPressureSub">水位计 · 雨量计 · 球机 均在线</span>
+          </div>
+        </div>
+        <div class="mini-video" id="selCam"></div>
+        <div class="owner-box">
+          <div class="owner-row"><span>点位负责人</span><b id="selOwner">人员A</b></div>
+          <div class="owner-row"><span>联系电话</span><b id="selPhone">138****0000</b></div>
+          <div class="owner-row"><span>管理队伍</span><b id="selTeam">片区一防汛巡护队</b></div>
+          <div class="owner-row"><span>数据更新</span><b id="selUpdated">09:14:22</b></div>
+        </div>
+        <div class="side-actions">
+          <button class="btn btn-dark btn-sm" id="detailVoiceBtn">语音播报</button>
+          <button class="btn btn-dark btn-sm" id="btnDetail">查看点位详情</button>
+          <button class="btn btn-primary btn-sm" id="btnJudge">进入预警研判</button>
+        </div>
+      </aside>
+    </div>
+  </section>
+
+  <!-- ================= 点位详情 ================= -->
+  <section class="view" id="view-detail">
+    <div class="page">
+      <div class="breadcrumb"><span data-view="map" style="cursor:pointer">地图监控</span> / 点位详情</div>
+      <div class="detail-hero">
+        <div class="dh-main">
+          <div class="dh-icon"><svg width="24" height="24" style="color:#eaf7ff"><use href="#ico-pin"/></svg></div>
+          <div>
+            <h2 id="dtName">监测点 A-01</h2>
+            <div class="dh-meta">
+              <span>编号 <b id="dtMeta">P001 · 片区一 · 水库</b></span>
+              <span>负责人 <b id="dtOwner">人员A</b></span>
+              <span>电话 <b id="dtPhone">138****0000</b></span>
+              <span>队伍 <b id="dtTeam">片区一防汛巡护队</b></span>
+            </div>
+          </div>
+        </div>
+        <div class="dh-actions">
+          <span class="tag" id="dtStatus" style="background:rgba(255,255,255,.16);color:#fff">预警中</span>
+          <button class="btn btn-ghost btn-sm" data-view="map">返回地图</button>
+        </div>
+      </div>
+
+      <div class="detail-grid">
+        <div>
+          <div class="data-cards">
+            <div class="d-card">
+              <div class="dc-label">实时雨量 <span class="tag tag-blue" style="height:18px;font-size:10px">雨量计</span></div>
+              <div class="dc-value"><span id="dtRain">38.6</span><small>mm/h</small></div>
+              <div class="dc-sub" id="dtRainSub">1h 累计 22.4mm · 24h 累计 66.8mm</div>
+            </div>
+            <div class="d-card alert-card" id="dtLevelCard">
+              <div class="dc-label">实时水位 <span class="tag tag-orange" style="height:18px;font-size:10px">超阈值</span></div>
+              <div class="dc-value"><span id="dtLevel">42.80</span><small>m</small></div>
+              <div class="dc-sub" id="dtLevelSub">预警阈值 42.00m · 超限 0.80m</div>
+            </div>
+            <div class="d-card">
+              <div class="dc-label">水压 <span class="tag tag-teal" style="height:18px;font-size:10px">水位计</span></div>
+              <div class="dc-value"><span id="dtPressure">396</span><small>kPa</small></div>
+              <div class="dc-sub">设备编号 WL-0213 · 在线</div>
+            </div>
+          </div>
+
+          <div class="panel">
+            <div class="panel-head">
+              <div class="panel-title">监测趋势 <span class="panel-sub" id="dtUpdated">最后更新 09:14:22</span></div>
+              <div class="trend-tabs" id="detailTrendTabs">
+                <button class="tab-btn active" data-range="24h">24小时</button>
+                <button class="tab-btn" data-range="7d">7天</button>
+              </div>
+            </div>
+            <div class="chart-wrap" id="detailTrend"></div>
+          </div>
+
+          <div class="panel history-panel">
+            <div class="panel-head">
+              <div class="panel-title">历史预警记录 <span class="panel-sub">近 3 个月</span></div>
+              <button class="btn btn-ghost btn-sm" data-view="warnings">全部预警</button>
+            </div>
+            <div class="tbl-wrap">
+              <table class="tbl">
+                <thead><tr><th>预警编号</th><th>时间</th><th>预警类型</th><th>预警值</th><th>研判结果</th><th>处置状态</th></tr></thead>
+                <tbody id="detailHistory"></tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+
+        <div class="panel video-side detail-video">
+          <div class="panel-head">
+            <div class="panel-title">实时视频 <span class="panel-sub">球机 · 1080P</span></div>
+            <span class="tag tag-green">在线</span>
+          </div>
+          <div class="panel-body" style="padding:12px">
+            <div class="cam-wrap">
+              <div class="cam" id="detailCam"></div>
+              <div class="ptz">
+                <div class="ptz-title"><span>云台控制 PTZ</span><span class="tag tag-gray" style="height:19px;font-size:10px">控制锁：值班员</span></div>
+                <div class="ptz-main">
+                  <div class="ptz-pad">
+                    <span></span>
+                    <button class="ptz-btn" data-ptz="up">▲</button>
+                    <span></span>
+                    <button class="ptz-btn" data-ptz="left">◀</button>
+                    <button class="ptz-btn center" data-ptz="home">归位</button>
+                    <button class="ptz-btn" data-ptz="right">▶</button>
+                    <span></span>
+                    <button class="ptz-btn" data-ptz="down">▼</button>
+                    <span></span>
+                  </div>
+                  <div class="ptz-side">
+                    <div class="ptz-zoom">
+                      <button class="ptz-btn" data-ptz="zoom-in">＋ 变倍</button>
+                      <button class="ptz-btn" data-ptz="zoom-out">－ 变倍</button>
+                    </div>
+                    <div class="presets">
+                      <button class="preset" data-preset="1">预置位1 · 水位尺</button>
+                      <button class="preset" data-preset="2">预置位2 · 溢洪道</button>
+                      <button class="preset" data-preset="3">预置位3 · 上游断面</button>
+                    </div>
+                  </div>
+                </div>
+                <div class="ptz-note">同一摄像头同一时间仅允许一路控制，操作全程留痕</div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ================= 视频轮播 ================= -->
+  <section class="view" id="view-video">
+    <div class="page" style="padding-bottom:18px">
+      <div class="page-head">
+        <div>
+          <h1>视频监控轮播</h1>
+          <p>点位摄像头实时流统一接入 · 支持分屏轮播与云台控制</p>
+        </div>
+        <div class="head-actions">
+          <span class="tag tag-green">已接入 30 路</span>
+          <span class="tag tag-gray">流媒体服务正常</span>
+        </div>
+      </div>
+      <div class="video-layout">
+        <div class="panel video-main">
+          <div class="video-toolbar">
+            <div class="seg" id="splitSeg">
+              <button data-split="1">1 分屏</button>
+              <button class="active" data-split="4">4 分屏</button>
+              <button data-split="9">9 分屏</button>
+            </div>
+            <label class="switch"><input type="checkbox" id="autoPoll"><i></i>自动轮播</label>
+            <div class="field">间隔
+              <select class="select" id="pollInterval" style="min-width:86px">
+                <option value="5">5 秒</option>
+                <option value="10" selected>10 秒</option>
+                <option value="30">30 秒</option>
+                <option value="60">60 秒</option>
+              </select>
+            </div>
+            <div class="spacer"></div>
+            <span class="muted" style="font-size:11.5px" id="pollHint">已选 9 个点位 · 预加载已开启</span>
+          </div>
+          <div class="vgrid split-4" id="videoGrid"></div>
+        </div>
+
+        <aside class="panel video-aside">
+          <div class="panel-head">
+            <div class="panel-title">轮播点位</div>
+            <span class="muted" style="font-size:11px">
+              <button class="btn-link" data-pl-all>全选</button> / <button class="btn-link" data-pl-none>清空</button>
+            </span>
+          </div>
+          <div class="playlist" id="videoPointList"></div>
+          <div class="video-ptz" id="videoPtz" style="display:none">
+            <h4>单画面云台控制</h4>
+            <div class="ptz-main">
+              <div class="ptz-pad">
+                <span></span><button class="ptz-btn" data-ptz="up">▲</button><span></span>
+                <button class="ptz-btn" data-ptz="left">◀</button>
+                <button class="ptz-btn center" data-ptz="home">归位</button>
+                <button class="ptz-btn" data-ptz="right">▶</button>
+                <span></span><button class="ptz-btn" data-ptz="down">▼</button><span></span>
+              </div>
+              <div class="ptz-side">
+                <div class="ptz-zoom">
+                  <button class="ptz-btn" data-ptz="zoom-in">＋</button>
+                  <button class="ptz-btn" data-ptz="zoom-out">－</button>
+                </div>
+                <div class="presets">
+                  <button class="preset" data-preset="1">水位尺</button>
+                  <button class="preset" data-preset="2">溢洪道</button>
+                </div>
+              </div>
+            </div>
+          </div>
+        </aside>
+      </div>
+    </div>
+  </section>
+
+  <!-- ================= 预警管理 ================= -->
+  <section class="view" id="view-warnings">
+    <div class="page">
+      <div class="page-head">
+        <div>
+          <h1>预警管理</h1>
+          <p>预警工单全生命周期跟踪 · 待研判 → 通知 → 现场反馈 → 闭环</p>
+        </div>
+        <div class="head-actions">
+          <button class="btn btn-ghost" id="exportWarnings"><svg width="15" height="15"><use href="#ico-download"/></svg>导出报表</button>
+          <button class="btn btn-primary" data-view="map">返回地图</button>
+        </div>
+      </div>
+
+      <div class="kpi-row">
+        <div class="kpi">
+          <div class="kpi-label">待研判预警</div>
+          <div class="kpi-value danger" id="kpiPending">2<small>条</small></div>
+          <div class="kpi-foot">最早等待 04:32 · 需 5 分钟内研判</div>
+        </div>
+        <div class="kpi">
+          <div class="kpi-label">今日预警总数</div>
+          <div class="kpi-value">18<small>条</small></div>
+          <div class="kpi-foot">较昨日 +3 条 · 真实 14 / 误报 4</div>
+        </div>
+        <div class="kpi">
+          <div class="kpi-label">平均研判响应</div>
+          <div class="kpi-value">3.2<small>分钟</small></div>
+          <div class="kpi-foot">目标 ≤ 5 分钟 · 达标率 96.8%</div>
+        </div>
+        <div class="kpi">
+          <div class="kpi-label">预警闭环率</div>
+          <div class="kpi-value ok">92.6<small>%</small></div>
+          <div class="kpi-foot">本月预警 · 闭环管理</div>
+        </div>
+      </div>
+
+      <div class="panel">
+        <div class="filter-bar">
+          <div class="field">时间段
+            <select class="select" id="fRange" style="min-width:108px">
+              <option>近 7 天</option><option>今日</option><option>本月</option><option>自定义</option>
+            </select>
+          </div>
+          <div class="field">状态
+            <select class="select" id="fStatus">
+              <option value="all">全部状态</option>
+              <option value="pending">待研判</option>
+              <option value="waiting">待反馈</option>
+              <option value="fed">已反馈</option>
+              <option value="closed">已闭环</option>
+              <option value="false">误报完结</option>
+            </select>
+          </div>
+          <div class="field">预警类型
+            <select class="select" id="fType">
+              <option value="all">全部类型</option>
+              <option value="水位超限">水位超限</option>
+              <option value="雨量超限">雨量超限</option>
+              <option value="设备离线">设备离线</option>
+            </select>
+          </div>
+          <div class="field">
+            <input class="input" id="fSearch" placeholder="搜索编号 / 点位名称" style="min-width:190px">
+          </div>
+          <div class="spacer"></div>
+          <span class="muted" style="font-size:11.5px" id="warnCountLabel">共 9 条预警工单</span>
+        </div>
+        <div class="tbl-wrap">
+          <table class="tbl">
+            <thead>
+              <tr>
+                <th>预警编号</th><th>预警时间</th><th>点位</th><th>预警类型</th><th>预警值</th>
+                <th>研判结果</th><th>通知状态</th><th>反馈状态</th><th>当前状态</th><th>操作</th>
+              </tr>
+            </thead>
+            <tbody id="warningRows"></tbody>
+          </table>
+        </div>
+        <div class="pager">
+          <span>共 9 条记录 · 每页 10 条</span>
+          <div class="pager-btns">
+            <button disabled>‹</button><button class="active">1</button><button disabled>›</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ================= 预警研判 ================= -->
+  <section class="view" id="view-judge">
+    <div class="page">
+      <div class="breadcrumb"><span data-view="warnings" style="cursor:pointer">预警管理</span> / 预警研判处理</div>
+      <div class="page-head">
+        <div>
+          <h1>预警研判处理 <span class="tag tag-orange" id="judgeStatusTag" style="vertical-align:middle">待研判</span></h1>
+          <p id="judgeSub">结合点位实时数据与视频画面进行人工比对，研判结果提交后不可修改</p>
+        </div>
+        <div class="head-actions">
+          <span class="tag tag-red" id="judgeCountdown">研判倒计时 04:32</span>
+          <button class="btn btn-ghost" data-view="warnings">返回列表</button>
+        </div>
+      </div>
+
+      <div class="judge-banner">
+        <svg width="18" height="18" style="color:#d97706"><use href="#ico-warn"/></svg>
+        <div>该预警由 <b>值班员</b> 锁定研判中，其他人进入仅可查看；研判为真实后将自动下发 <b>预警短信</b> 与 <b>AI 机器人语音呼叫</b> 至点位负责人。</div>
+      </div>
+
+      <div class="judge-grid">
+        <div class="panel">
+          <div class="panel-head"><div class="panel-title">预警信息 <span class="panel-sub" id="judgeId">YJ202612030012</span></div><span class="tag tag-red">水位超限</span></div>
+          <div class="panel-body">
+            <div class="info-list">
+              <div class="info-row"><span>预警时间</span><b id="judgeTime">2026-12-03 09:12:08</b></div>
+              <div class="info-row"><span>预警点位</span><b id="judgePoint">片区一 · 监测点 A-01</b></div>
+              <div class="info-row"><span>预警类型</span><b id="judgeType">水位超限</b></div>
+              <div class="info-row"><span>预警值</span><b id="judgeValue">42.80 m（阈值 42.00 m）</b></div>
+              <div class="info-row wide"><span>触发设备</span><b id="judgeDevice">WL-0213 雷达水位计 · 厂家平台推送</b></div>
+            </div>
+            <div class="raw-box" id="judgeRaw"></div>
+            <div class="lock-note">视频不可用时允许仅凭监测数据研判，但需在研判意见中说明原因。</div>
+          </div>
+        </div>
+
+        <div class="panel">
+          <div class="panel-head"><div class="panel-title">实时数据比对</div><span class="muted" style="font-size:11px" id="judgeUpdated">数据更新 09:14:22</span></div>
+          <div class="panel-body">
+            <div class="data-cards" style="grid-template-columns:1fr 1fr">
+              <div class="d-card">
+                <div class="dc-label">实时雨量</div>
+                <div class="dc-value"><span id="judgeRain">38.6</span><small>mm/h</small></div>
+                <div class="dc-sub" id="judgeRainSub">1h 累计 22.4mm</div>
+              </div>
+              <div class="d-card alert-card">
+                <div class="dc-label">实时水位</div>
+                <div class="dc-value"><span id="judgeLevel">42.80</span><small>m</small></div>
+                <div class="dc-sub" id="judgeLevelSub">阈值 42.00m · 超限</div>
+              </div>
+            </div>
+            <div class="chart-wrap" id="judgeTrend"></div>
+          </div>
+        </div>
+
+        <div class="panel judge-video">
+          <div class="panel-head"><div class="panel-title">现场实时画面</div><span class="tag tag-green">1080P</span></div>
+          <div class="panel-body" style="padding:12px">
+            <div class="cam-wrap">
+              <div class="cam" id="judgeCam"></div>
+              <div class="ptz">
+                <div class="ptz-title"><span>云台控制 · 查看现场细节</span><span class="muted" style="font-size:10px">控制锁已获取</span></div>
+                <div class="ptz-main">
+                  <div class="ptz-pad" style="width:104px;height:104px">
+                    <span></span><button class="ptz-btn" data-ptz="up">▲</button><span></span>
+                    <button class="ptz-btn" data-ptz="left">◀</button>
+                    <button class="ptz-btn center" data-ptz="home">归位</button>
+                    <button class="ptz-btn" data-ptz="right">▶</button>
+                    <span></span><button class="ptz-btn" data-ptz="down">▼</button><span></span>
+                  </div>
+                  <div class="ptz-side">
+                    <div class="ptz-zoom">
+                      <button class="ptz-btn" data-ptz="zoom-in">＋</button>
+                      <button class="ptz-btn" data-ptz="zoom-out">－</button>
+                    </div>
+                    <div class="presets">
+                      <button class="preset" data-preset="1">水位尺</button>
+                      <button class="preset" data-preset="2">溢洪道</button>
+                      <button class="preset" data-preset="3">上游断面</button>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="panel" style="margin-top:14px">
+        <div class="panel-head"><div class="panel-title">研判结论</div><span class="muted" style="font-size:11px">真实预警须填写意见，误报可直接提交</span></div>
+        <div class="panel-body">
+          <div class="radio-cards" id="judgeOptions">
+            <label class="radio-card real">
+              <input type="radio" name="judgeResult" value="true">
+              <span class="rc-dot"></span>
+              <span><b>预警真实</b><small>确认险情风险，向点位负责人发送短信并触发 AI 语音呼叫，工单进入待反馈</small></span>
+            </label>
+            <label class="radio-card false">
+              <input type="radio" name="judgeResult" value="false">
+              <span class="rc-dot"></span>
+              <span><b>预警不真实（误报）</b><small>数据与现场画面比对无异常，直接完结该条预警，无需填写研判意见</small></span>
+            </label>
+          </div>
+          <div id="judgeNoteWrap">
+            <textarea class="textarea" id="judgeNote" maxlength="500" placeholder="请填写研判意见（必填）：如“视频画面水位已漫过警戒线约 30cm，上游来水持续，确认为真实预警”"></textarea>
+            <div class="counter"><span id="judgeCount">0</span>/500</div>
+          </div>
+          <div id="judgeNoteHint" style="display:none;padding:12px 14px;background:#f6f8fb;border:1px dashed #cfd9e4;border-radius:8px;font-size:12px;color:#6e849c;margin-top:10px">预警不真实无需填写研判意见，可直接提交，工单将置为「误报完结」。</div>
+          <div class="judge-actions">
+            <button class="btn btn-ghost" data-view="warnings">取消</button>
+            <button class="btn btn-primary" id="judgeSubmitBtn" style="flex:0 0 200px">提交研判</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ================= 点位管理 ================= -->
+  <section class="view" id="view-points">
+    <div class="page">
+      <div class="page-head">
+        <div>
+          <h1>点位管理</h1>
+          <p>辖区内水文点位基础信息、设备关联、负责人绑定与预警阈值维护</p>
+        </div>
+        <div class="head-actions">
+          <button class="btn btn-ghost" id="importPoints"><svg width="15" height="15"><use href="#ico-download"/></svg>批量导入</button>
+          <button class="btn btn-primary" id="addPointBtn"><svg width="15" height="15"><use href="#ico-plus"/></svg>新增点位</button>
+        </div>
+      </div>
+
+      <div class="panel">
+        <div class="toolbar-row">
+          <div class="field">点位名称 <input class="input" id="pointSearch" placeholder="输入名称 / 编号"></div>
+          <div class="field">所属街镇
+            <select class="select" id="pointTown">
+              <option value="all">全部街镇</option>
+              <option>片区一</option><option>片区二</option><option>片区三</option><option>片区五</option><option>片区七</option>
+            </select>
+          </div>
+          <div class="field">状态
+            <select class="select" id="pointStatus">
+              <option value="all">全部状态</option><option value="normal">正常运行</option>
+              <option value="alert">预警中</option><option value="offline">离线</option>
+            </select>
+          </div>
+          <div class="spacer"></div>
+          <span class="muted" style="font-size:11.5px" id="pointCount">演示点位列表</span>
+        </div>
+        <div class="tbl-wrap">
+          <table class="tbl">
+            <thead><tr><th>点位编号</th><th>点位名称</th><th>所属街镇</th><th>类型</th><th>负责人</th><th>联系电话</th><th>管理队伍</th><th>设备</th><th>状态</th><th>操作</th></tr></thead>
+            <tbody id="pointRows"></tbody>
+          </table>
+        </div>
+        <div class="pager">
+          <span>共 30 条记录 · 演示展示代表性点位</span>
+          <div class="pager-btns"><button disabled>‹</button><button class="active">1</button><button disabled>›</button></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ================= 人员队伍 ================= -->
+  <section class="view" id="view-team">
+    <div class="page">
+      <div class="page-head">
+        <div>
+          <h1>人员与队伍管理</h1>
+          <p>点位负责人、管理队伍与点位绑定关系管理，人员变更实时生效于预警通知对象</p>
+        </div>
+        <div class="head-actions">
+          <button class="btn btn-primary" id="addPersonBtn"><svg width="15" height="15"><use href="#ico-plus"/></svg>新增人员</button>
+        </div>
+      </div>
+      <div class="team-layout">
+        <div class="panel">
+          <div class="panel-head"><div class="panel-title">管理队伍</div><button class="btn-link" id="addTeamBtn">新增队伍</button></div>
+          <div class="panel-body" id="teamList"></div>
+        </div>
+        <div class="panel">
+          <div class="panel-head"><div class="panel-title" id="personPanelTitle">人员列表</div><span class="muted" style="font-size:11.5px" id="personCount">演示人员名单</span></div>
+          <div class="tbl-wrap">
+            <table class="tbl">
+              <thead><tr><th>姓名</th><th>角色</th><th>手机号</th><th>负责点位</th><th>所属队伍</th><th>账号状态</th><th>操作</th></tr></thead>
+              <tbody id="personRows"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ================= 统计分析 ================= -->
+  <section class="view" id="view-stats">
+    <div class="page">
+      <div class="page-head">
+        <div>
+          <h1>统计分析</h1>
+          <p>预警处置、监测数据、通知触达与设备运行多维度分析 · 支持报表导出</p>
+        </div>
+        <div class="head-actions">
+          <button class="btn btn-ghost" id="statExport"><svg width="15" height="15"><use href="#ico-download"/></svg>导出 Excel</button>
+        </div>
+      </div>
+
+      <div class="stats-head">
+        <div class="seg" id="statTabs">
+          <button class="active" data-tab="warning">预警统计</button>
+          <button data-tab="monitor">监测数据</button>
+          <button data-tab="notify">通知统计</button>
+          <button data-tab="device">设备统计</button>
+        </div>
+        <div class="stats-filters">
+          <div class="seg" id="statRange">
+            <button data-range="day">日</button>
+            <button data-range="week" class="active">周</button>
+            <button data-range="month">月</button>
+            <button data-range="flood">汛期</button>
+          </div>
+          <span class="muted" style="font-size:11.5px">统计范围：2026-11-27 ~ 2026-12-03</span>
+        </div>
+      </div>
+
+      <div class="kpi-row" id="statKpis"></div>
+
+      <div class="chart-grid">
+        <div class="panel chart-card">
+          <div class="panel-head">
+            <div class="panel-title" id="statLineTitle">预警趋势</div>
+            <div class="chart-legend" id="statLineLegend"></div>
+          </div>
+          <div class="panel-body" id="statLine"></div>
+        </div>
+        <div class="panel chart-card">
+          <div class="panel-head"><div class="panel-title" id="statDonutTitle">预警类型占比</div><span class="muted" style="font-size:11px">近 7 天</span></div>
+          <div class="panel-body">
+            <div class="donut-box">
+              <div id="statDonut"></div>
+              <div class="donut-legend" id="statDonutLegend"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="chart-grid" style="grid-template-columns:1fr 1fr">
+        <div class="panel chart-card">
+          <div class="panel-head"><div class="panel-title" id="statBarsTitle">点位预警频次 TOP 8</div><span class="muted" style="font-size:11px">点击可下钻明细</span></div>
+          <div class="panel-body"><div class="bar-list" id="statBars"></div></div>
+        </div>
+        <div class="panel chart-card">
+          <div class="panel-head"><div class="panel-title">重点指标明细</div><span class="muted" style="font-size:11px">目标达成情况</span></div>
+          <div class="tbl-wrap">
+            <table class="tbl">
+              <thead><tr><th>指标</th><th class="num">本期值</th><th class="num">目标</th><th>状态</th></tr></thead>
+              <tbody id="statTable"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ================= 微信小程序端 ================= -->
+  <section class="view" id="view-mobile">
+    <div class="mobile-wrap">
+      <div class="mobile-head">
+        <div>
+          <h1>预警处置微信小程序</h1>
+          <p>点位负责人通过微信小程序接收订阅消息、现场核查并反馈，无需下载安装 App，平台实时同步工单状态</p>
+        </div>
+        <div class="mobile-note">微信小程序模式 · 4 个核心界面 · 可点击反馈提交</div>
+      </div>
+
+      <div class="phones">
+        <!-- 登录 -->
+        <div class="phone-col">
+          <div class="device">
+            <div class="device-screen p-login">
+              <div class="p-status"><span>9:16</span><span>5G ▮▮▮</span></div>
+              <span class="wx-capsule"><i>···</i><i class="sep"></i><i>◎</i></span>
+              <div class="login-hero">
+                <div class="login-logo"><svg width="28" height="28" style="color:#fff"><use href="#ico-drop"/></svg></div>
+                <h3>水文监测预警</h3>
+                <p>微信小程序 · 预警处置端</p>
+              </div>
+              <div class="login-card">
+                <div class="login-field"><label>手机号（微信授权）</label><input id="mobilePhone" value="138 0000 6621"></div>
+                <button class="p-btn" id="mobileLogin">微信手机号快捷登录</button>
+                <p class="login-privacy">登录即代表同意 <u>《用户隐私保护指引》</u></p>
+                <div class="login-alt"><button type="button" id="mobileAltLogin">使用验证码登录</button></div>
+              </div>
+              <div class="login-footer">示范单位 · 微信小程序端<br>无需下载安装，订阅消息实时触达</div>
+            </div>
+          </div>
+          <div class="p-label"><b>登录页</b>· 微信手机号快捷登录</div>
+        </div>
+
+        <!-- 消息 -->
+        <div class="phone-col">
+          <div class="device">
+            <div class="device-screen" id="msgPhone">
+              <div class="p-status"><span>9:16</span><span>5G ▮▮▮</span></div>
+              <div class="p-appbar">
+                <div class="bar-top"><span>预警处置</span><span class="wx-capsule"><i>···</i><i class="sep"></i><i>◎</i></span></div>
+                <h2>预警消息</h2>
+                <p>微信小程序 · 人员A · 仅展示负责点位的预警</p>
+              </div>
+              <div class="p-body">
+                <div class="p-summary">
+                  <div class="p-sum"><b>2</b><span>待现场核查</span></div>
+                  <div class="p-sum amber"><b>12</b><span>本月已反馈</span></div>
+                </div>
+                <div class="wx-sub">
+                  <span class="wx-sub-badge">订阅</span>
+                  <div class="wx-sub-main"><b>订阅消息已开启</b><span>新预警将通过微信「服务通知」推送</span></div>
+                  <button id="wxSubManage">管理</button>
+                </div>
+                <div class="p-section-title"><span>最新预警</span><span>下拉刷新</span></div>
+                <div id="mobileMsgs"></div>
+              </div>
+              <div class="p-tabbar">
+                <button class="active"><svg width="18" height="18"><use href="#ico-msg"/></svg>消息</button>
+                <button><svg width="18" height="18"><use href="#ico-pin"/></svg>我的点位</button>
+              </div>
+            </div>
+          </div>
+          <div class="p-label"><b>消息页</b>· 订阅消息 + 短信触达</div>
+        </div>
+
+        <!-- 详情与反馈 -->
+        <div class="phone-col">
+          <div class="device">
+            <div class="device-screen" id="detailPhone">
+              <div class="p-status"><span>9:17</span><span>5G ▮▮▮</span></div>
+              <div class="p-appbar" style="padding-bottom:11px">
+                <div class="bar-top"><span>‹ 返回</span><span class="wx-capsule"><i>···</i><i class="sep"></i><i>◎</i></span></div>
+                <h2 style="font-size:15px;margin-top:6px">预警详情与现场反馈</h2>
+                <p>预警编号 YJ202612030012 · 微信小程序</p>
+              </div>
+              <div class="p-body">
+                <div class="p-detail-card">
+                  <h3>监测点 A-01 <span class="tag tag-red">待核查</span></h3>
+                  <div class="sub">片区一 · 水库 · P001</div>
+                  <div class="p-data-row">
+                    <div class="p-data"><span>预警值</span><b>42.80<i>m</i></b></div>
+                    <div class="p-data"><span>阈值</span><b>42.00<i>m</i></b></div>
+                    <div class="p-data"><span>雨量</span><b>38.6<i>mm/h</i></b></div>
+                  </div>
+                  <div class="p-warn-banner">水位超限预警：当前水位高于警戒线 0.80m，请立即赶赴现场核查堤坝、溢洪道及上下游水情。</div>
+                  <div class="p-timeline">
+                    <div class="p-tl-item"><i style="background:#07c160"></i><span><b>微信订阅消息</b> · 已送达 09:12:10</span></div>
+                    <div class="p-tl-item"><i></i><span><b>短信通知</b> · 已送达 09:15:06</span></div>
+                    <div class="p-tl-item"><i style="background:#e8890f"></i><span><b>AI 语音呼叫</b> · 未接听，09:16 重呼成功</span></div>
+                  </div>
+                </div>
+
+                <div class="p-form-card" id="feedbackCard">
+                  <h4>现场核查反馈</h4>
+                  <div class="p-opt-row" id="pOpts">
+                    <button class="p-opt active" data-opt="险情属实">险情属实</button>
+                    <button class="p-opt" data-opt="无险情">无险情</button>
+                    <button class="p-opt" data-opt="需支援">需支援</button>
+                  </div>
+                  <textarea class="p-textarea" id="pNote" maxlength="300" placeholder="请描述现场情况（必填）：水位、堤坝、周边影响等"></textarea>
+                  <div class="p-photos" id="pPhotos">
+                    <button class="p-photo" id="addPhoto">＋</button>
+                  </div>
+                  <button class="p-submit" id="pSubmit">提交核查反馈</button>
+                </div>
+
+                <div class="p-success" id="pSuccess">
+                  <div class="ok-ring">✓</div>
+                  <h3>反馈提交成功</h3>
+                  <p>平台已同步更新该预警工单状态为「已反馈」<br>平台管理人员将确认闭环，感谢您的核查。</p>
+                </div>
+              </div>
+            </div>
+          </div>
+          <div class="p-label"><b>预警详情与反馈页</b>· 小程序内拍照 / 弱网草稿</div>
+        </div>
+
+        <!-- 我的点位 -->
+        <div class="phone-col">
+          <div class="device">
+            <div class="device-screen">
+              <div class="p-status"><span>9:18</span><span>5G ▮▮▮</span></div>
+              <div class="p-appbar">
+                <div class="bar-top"><span>预警处置</span><span class="wx-capsule"><i>···</i><i class="sep"></i><i>◎</i></span></div>
+                <h2>我的点位</h2>
+                <p>微信小程序 · 人员A · 负责 4 个点位</p>
+              </div>
+              <div class="p-body">
+                <div class="p-summary">
+                  <div class="p-sum"><b>4</b><span>负责点位数</span></div>
+                  <div class="p-sum amber"><b>1</b><span>离线设备</span></div>
+                </div>
+                <div class="p-section-title"><span>点位列表</span><span>下拉刷新</span></div>
+                <div id="mobilePoints"></div>
+              </div>
+              <div class="p-tabbar">
+                <button><svg width="18" height="18"><use href="#ico-msg"/></svg>消息</button>
+                <button class="active"><svg width="18" height="18"><use href="#ico-pin"/></svg>我的点位</button>
+              </div>
+            </div>
+          </div>
+          <div class="p-label"><b>我的点位页</b>· 小程序实时数据摘要</div>
+        </div>
+      </div>
+    </div>
+  </section>
+</main>
+
+<!-- 点位编辑抽屉 -->
+<div class="drawer-overlay" id="drawerOverlay"></div>
+<aside class="drawer" id="pointDrawer">
+  <div class="drawer-head">
+    <div><h3 id="drawerTitle">新增点位</h3><p>点位信息将同步至 GIS 地图与预警通知对象</p></div>
+    <button class="modal-close" id="drawerClose">✕</button>
+  </div>
+  <div class="drawer-body">
+    <div class="form-section">基础信息</div>
+    <div class="form-grid">
+      <div class="form-field"><label>点位名称<i>*</i></label><input class="input" id="pfName" placeholder="如：监测点 A-01"></div>
+      <div class="form-field"><label>点位编号<i>*</i></label><input class="input" id="pfCode" placeholder="如：P031"></div>
+      <div class="form-field"><label>点位类型</label>
+        <select class="select" id="pfType"><option>水库</option><option>河道</option><option>山塘</option><option>雨量站</option><option>水位站</option></select>
+      </div>
+      <div class="form-field"><label>所属街镇</label>
+        <select class="select" id="pfTown"><option>片区一</option><option>片区二</option><option>片区三</option><option>片区五</option><option>片区七</option><option>片区八</option></select>
+      </div>
+      <div class="form-field wide"><label>地图选点（经纬度）</label>
+        <div class="map-pick" id="mapPick"><span>点击地图选取点位位置</span><i class="pin"></i></div>
+        <div style="display:flex;gap:9px;margin-top:8px">
+          <input class="input" id="pfLng" placeholder="经度 100.0" style="flex:1">
+          <input class="input" id="pfLat" placeholder="纬度 30.0" style="flex:1">
+        </div>
+      </div>
+    </div>
+
+    <div class="form-section">负责人与队伍</div>
+    <div class="form-grid">
+      <div class="form-field"><label>点位负责人</label><input class="input" id="pfOwner" placeholder="姓名"></div>
+      <div class="form-field"><label>联系电话</label><input class="input" id="pfPhone" placeholder="11 位手机号"></div>
+      <div class="form-field wide"><label>管理队伍</label>
+        <select class="select" id="pfTeam"><option>片区一防汛巡护队</option><option>片区二应急抢险队</option><option>片区三水务站</option><option>片区五防汛队</option><option>片区七巡护队</option></select>
+      </div>
+    </div>
+
+    <div class="form-section">设备与阈值</div>
+    <div class="form-grid">
+      <div class="form-field wide"><label>关联物联设备</label>
+        <div style="display:flex;gap:14px;font-size:12px;color:#5b748d;padding:4px 0">
+          <label><input type="checkbox" checked> 雨量计</label>
+          <label><input type="checkbox" checked> 水位计</label>
+          <label><input type="checkbox" checked> 摄像头（球机）</label>
+        </div>
+      </div>
+      <div class="form-field"><label>雨量预警阈值（mm/h）</label><input class="input" id="pfRainLimit" value="50"></div>
+      <div class="form-field"><label>水位预警阈值（m）</label><input class="input" id="pfLevelLimit" value="42.00"></div>
+    </div>
+    <div class="form-hint" style="margin-top:10px">演示环境：保存后将新增至点位列表，并同步地图标记。</div>
+  </div>
+  <div class="drawer-foot">
+    <button class="btn btn-ghost" id="drawerCancel">取消</button>
+    <button class="btn btn-primary" id="drawerSave">保存点位</button>
+  </div>
+</aside>
+
+<div class="modal-overlay" id="modalOverlay">
+  <div class="modal" id="modalBox">
+    <div class="modal-head">
+      <div><h3 id="modalTitle">提示</h3><p id="modalSub"></p></div>
+      <button class="modal-close" id="modalClose">✕</button>
+    </div>
+    <div class="modal-body" id="modalBody"></div>
+    <div class="modal-foot" id="modalFoot"></div>
+  </div>
+</div>
+
+<div id="toast-wrap"></div>
+
+<script>
+/* 演示数据：水文监测预警平台 */
+
+const POINTS = [
+  { id: 'P001', code: 'P001', name: '监测点 A-01', town: '片区一', type: '水库', x: 600, y: 230, status: 'alert', rain: 38.6, rain1h: 22.4, rain24: 66.8, level: 42.80, limit: 42.00, pressure: 396, owner: '人员A', phone: '138****0000', team: '片区一防汛巡护队', devices: '雨量计 · 水位计 · 球机', updated: '09:14:22' },
+  { id: 'P002', code: 'P002', name: '监测点 A-02', town: '片区二', type: '河道', x: 522, y: 468, status: 'alert', rain: 68.4, rain1h: 41.2, rain24: 92.6, level: 5.62, limit: 5.20, pressure: 58, owner: '人员B', phone: '138****0000', team: '片区二应急抢险队', devices: '雨量计 · 水位计 · 球机', updated: '09:13:58' },
+  { id: 'P003', code: 'P003', name: '监测点 A-03', town: '片区二', type: '水库', x: 566, y: 522, status: 'normal', rain: 12.2, rain1h: 8.6, rain24: 41.2, level: 38.24, limit: 40.00, pressure: 342, owner: '人员B', phone: '138****0000', team: '片区二应急抢险队', devices: '雨量计 · 水位计 · 球机', updated: '09:14:05' },
+  { id: 'P004', code: 'P004', name: '监测点 A-04', town: '片区三', type: '水库', x: 332, y: 180, status: 'normal', rain: 9.8, rain1h: 5.2, rain24: 36.4, level: 33.60, limit: 35.50, pressure: 315, owner: '人员C', phone: '138****0000', team: '片区三水务站', devices: '雨量计 · 水位计 · 球机', updated: '09:14:11' },
+  { id: 'P005', code: 'P005', name: '监测点 A-05', town: '片区四', type: '水库', x: 412, y: 112, status: 'normal', rain: 7.4, rain1h: 4.8, rain24: 28.6, level: 30.12, limit: 32.00, pressure: 302, owner: '人员D', phone: '138****0000', team: '片区四防汛队', devices: '雨量计 · 水位计 · 球机', updated: '09:14:16' },
+  { id: 'P006', code: 'P006', name: '监测点 A-06', town: '片区五', type: '水库', x: 480, y: 382, status: 'normal', rain: 15.6, rain1h: 9.4, rain24: 48.8, level: 36.42, limit: 38.00, pressure: 356, owner: '人员E', phone: '138****0000', team: '片区五防汛队', devices: '雨量计 · 水位计 · 球机', updated: '09:14:02' },
+  { id: 'P007', code: 'P007', name: '监测点 A-07', town: '片区六', type: '河道', x: 392, y: 300, status: 'normal', rain: 11.2, rain1h: 6.8, rain24: 34.2, level: 3.46, limit: 4.20, pressure: 42, owner: '人员F', phone: '138****0000', team: '片区六巡护队', devices: '雨量计 · 水位计 · 球机', updated: '09:14:20' },
+  { id: 'P008', code: 'P008', name: '监测点 A-08', town: '片区十七', type: '河道', x: 434, y: 338, status: 'normal', rain: 10.5, rain1h: 6.2, rain24: 31.6, level: 3.12, limit: 4.00, pressure: 38, owner: '人员G', phone: '138****0000', team: '片区十七巡护队', devices: '雨量计 · 水位计 · 球机', updated: '09:14:08' },
+  { id: 'P009', code: 'P009', name: '监测点 A-09', town: '片区一', type: '山塘', x: 642, y: 206, status: 'normal', rain: 18.2, rain1h: 11.6, rain24: 52.4, level: 6.82, limit: 8.00, pressure: 72, owner: '人员A', phone: '138****0000', team: '片区一防汛巡护队', devices: '雨量计 · 水位计', updated: '09:13:49' },
+  { id: 'P010', code: 'P010', name: '监测点 A-10', town: '片区十八', type: '河道', x: 612, y: 380, status: 'normal', rain: 13.4, rain1h: 8.2, rain24: 38.6, level: 3.88, limit: 4.60, pressure: 46, owner: '人员H', phone: '138****0000', team: '片区十八防汛队', devices: '雨量计 · 水位计 · 球机', updated: '09:14:13' },
+  { id: 'P011', code: 'P011', name: '监测点 A-11', town: '片区七', type: '河道', x: 722, y: 300, status: 'normal', rain: 8.6, rain1h: 5.6, rain24: 26.8, level: 2.94, limit: 3.80, pressure: 34, owner: '人员I', phone: '138****0000', team: '片区七巡护队', devices: '雨量计 · 水位计 · 球机', updated: '09:13:55' },
+  { id: 'P012', code: 'P012', name: '监测点 A-12', town: '片区八', type: '水库', x: 300, y: 362, status: 'normal', rain: 6.2, rain1h: 3.8, rain24: 22.6, level: 28.46, limit: 30.50, pressure: 288, owner: '人员J', phone: '138****0000', team: '片区八水务站', devices: '雨量计 · 水位计 · 球机', updated: '09:14:18' },
+  { id: 'P013', code: 'P013', name: '监测点 A-13', town: '片区九', type: '河道', x: 252, y: 300, status: 'normal', rain: 5.8, rain1h: 3.2, rain24: 19.4, level: 2.46, limit: 3.40, pressure: 27, owner: '人员K', phone: '138****0000', team: '片区九巡护队', devices: '雨量计 · 水位计', updated: '09:14:01' },
+  { id: 'P014', code: 'P014', name: '监测点 A-14', town: '片区十', type: '水库', x: 700, y: 182, status: 'normal', rain: 9.2, rain1h: 5.4, rain24: 27.2, level: 31.24, limit: 33.00, pressure: 306, owner: '人员L', phone: '138****0000', team: '片区十防汛队', devices: '雨量计 · 水位计 · 球机', updated: '09:14:07' },
+  { id: 'P015', code: 'P015', name: '监测点 A-15', town: '片区十九', type: '山塘', x: 762, y: 428, status: 'normal', rain: 7.6, rain1h: 4.4, rain24: 23.8, level: 5.42, limit: 7.00, pressure: 62, owner: '人员M', phone: '138****0000', team: '片区十九巡护队', devices: '雨量计 · 水位计', updated: '09:13:46' },
+  { id: 'P016', code: 'P016', name: '监测点 A-16', town: '片区十一', type: '雨量站', x: 620, y: 540, status: 'normal', rain: 16.8, rain1h: 10.2, rain24: 44.6, level: 0, limit: 0, pressure: 0, owner: '人员N', phone: '138****0000', team: '片区十一防汛队', devices: '雨量计 · 球机', updated: '09:14:24' },
+  { id: 'P017', code: 'P017', name: '监测点 A-17', town: '片区二', type: '雨量站', x: 500, y: 520, status: 'normal', rain: 14.2, rain1h: 9.0, rain24: 40.2, level: 0, limit: 0, pressure: 0, owner: '人员B', phone: '138****0000', team: '片区二应急抢险队', devices: '雨量计 · 球机', updated: '09:14:19' },
+  { id: 'P018', code: 'P018', name: '监测点 A-18', town: '片区三', type: '雨量站', x: 362, y: 216, status: 'normal', rain: 8.4, rain1h: 5.0, rain24: 25.4, level: 0, limit: 0, pressure: 0, owner: '人员C', phone: '138****0000', team: '片区三水务站', devices: '雨量计 · 球机', updated: '09:14:10' },
+  { id: 'P019', code: 'P019', name: '监测点 A-19', town: '片区四', type: '雨量站', x: 450, y: 132, status: 'normal', rain: 6.6, rain1h: 3.6, rain24: 20.8, level: 0, limit: 0, pressure: 0, owner: '人员D', phone: '138****0000', team: '片区四防汛队', devices: '雨量计 · 球机', updated: '09:14:12' },
+  { id: 'P020', code: 'P020', name: '监测点 A-20', town: '片区十二', type: '水库', x: 280, y: 440, status: 'offline', rain: 0, rain1h: 0, rain24: 18.2, level: 26.40, limit: 29.00, pressure: 262, owner: '人员O', phone: '138****0000', team: '片区十二水务站', devices: '雨量计 · 水位计', updated: '08:41:06' },
+  { id: 'P021', code: 'P021', name: '监测点 A-21', town: '片区十三', type: '河道', x: 820, y: 360, status: 'normal', rain: 10.8, rain1h: 6.4, rain24: 33.6, level: 3.22, limit: 4.10, pressure: 40, owner: '人员P', phone: '138****0000', team: '片区十三巡护队', devices: '雨量计 · 水位计 · 球机', updated: '09:13:57' },
+  { id: 'P022', code: 'P022', name: '监测点 A-22', town: '片区十四', type: '水库', x: 760, y: 520, status: 'normal', rain: 11.4, rain1h: 7.0, rain24: 35.8, level: 29.88, limit: 32.00, pressure: 296, owner: '人员Q', phone: '138****0000', team: '片区十四防汛队', devices: '雨量计 · 水位计 · 球机', updated: '09:14:03' },
+  { id: 'P023', code: 'P023', name: '监测点 A-23', town: '片区二十', type: '山塘', x: 560, y: 300, status: 'normal', rain: 9.6, rain1h: 5.8, rain24: 29.4, level: 4.68, limit: 6.20, pressure: 54, owner: '人员R', phone: '138****0000', team: '片区二十巡护队', devices: '雨量计 · 水位计', updated: '09:13:52' },
+  { id: 'P024', code: 'P024', name: '监测点 A-24', town: '片区二十一', type: '水位站', x: 452, y: 418, status: 'normal', rain: 12.6, rain1h: 7.4, rain24: 36.2, level: 3.68, limit: 4.50, pressure: 44, owner: '人员S', phone: '138****0000', team: '片区二十一巡护队', devices: '雨量计 · 水位计 · 球机', updated: '09:14:15' },
+  { id: 'P025', code: 'P025', name: '监测点 A-25', town: '片区二十二', type: '雨量站', x: 520, y: 362, status: 'normal', rain: 13.8, rain1h: 8.4, rain24: 39.4, level: 0, limit: 0, pressure: 0, owner: '人员T', phone: '138****0000', team: '片区二十二巡护队', devices: '雨量计 · 球机', updated: '09:14:21' },
+  { id: 'P026', code: 'P026', name: '监测点 A-26', town: '片区二十三', type: '水库', x: 682, y: 452, status: 'offline', rain: 0, rain1h: 0, rain24: 21.6, level: 27.30, limit: 30.00, pressure: 271, owner: '人员U', phone: '138****0000', team: '片区二十三防汛队', devices: '雨量计 · 水位计 · 球机', updated: '07:58:33' },
+  { id: 'P027', code: 'P027', name: '监测点 A-27', town: '片区十五', type: '河道', x: 718, y: 356, status: 'normal', rain: 8.8, rain1h: 5.2, rain24: 26.4, level: 2.88, limit: 3.90, pressure: 32, owner: '人员V', phone: '138****0000', team: '片区十五巡护队', devices: '雨量计 · 水位计 · 球机', updated: '09:14:09' },
+  { id: 'P028', code: 'P028', name: '监测点 A-28', town: '片区十六', type: '水库', x: 682, y: 520, status: 'normal', rain: 10.2, rain1h: 6.0, rain24: 31.8, level: 28.92, limit: 31.00, pressure: 283, owner: '人员W', phone: '138****0000', team: '片区十六防汛队', devices: '雨量计 · 水位计', updated: '09:14:00' },
+  { id: 'P029', code: 'P029', name: '监测点 A-29', town: '片区二十四', type: '雨量站', x: 322, y: 480, status: 'normal', rain: 7.2, rain1h: 4.2, rain24: 22.4, level: 0, limit: 0, pressure: 0, owner: '人员X', phone: '138****0000', team: '片区二十四巡护队', devices: '雨量计 · 球机', updated: '09:13:54' },
+  { id: 'P030', code: 'P030', name: '监测点 A-30', town: '片区二十五', type: '河道', x: 242, y: 232, status: 'normal', rain: 6.8, rain1h: 4.0, rain24: 21.2, level: 2.62, limit: 3.50, pressure: 30, owner: '人员Y', phone: '138****0000', team: '片区二十五巡护队', devices: '雨量计 · 水位计 · 球机', updated: '09:14:06' }
+];
+
+const WARNINGS = [
+  {
+    id: 'YJ202612030012', time: '2026-12-03 09:12', point: '监测点 A-01', pointId: 'P001', town: '片区一',
+    type: '水位超限', value: '42.80 m（阈值 42.00 m）', judge: '—', notify: '待通知', feedback: '—',
+    status: 'pending', overdue: false, device: 'WL-0213 雷达水位计',
+    raw: { warningId: 'YJ202612030012', pointCode: 'P001', warningType: 'WATER_LEVEL_OVER', warningValue: 42.8, threshold: 42.0, deviceCode: 'WL-0213', pushTime: '2026-12-03T09:12:08+08:00', vendor: '水文感知平台' }
+  },
+  {
+    id: 'YJ202612030011', time: '2026-12-03 08:56', point: '监测点 A-02', pointId: 'P002', town: '片区二',
+    type: '雨量超限', value: '68.4 mm/h（阈值 50.0 mm/h）', judge: '—', notify: '待通知', feedback: '—',
+    status: 'pending', overdue: false, device: 'RG-0087 翻斗式雨量计',
+    raw: { warningId: 'YJ202612030011', pointCode: 'P002', warningType: 'RAIN_OVER', warningValue: 68.4, threshold: 50.0, deviceCode: 'RG-0087', pushTime: '2026-12-03T08:56:41+08:00', vendor: '水文感知平台' }
+  },
+  {
+    id: 'YJ202612020018', time: '2026-12-02 22:41', point: '监测点 A-06', pointId: 'P006', town: '片区五',
+    type: '水位超限', value: '38.16 m（阈值 38.00 m）', judge: '真实', notify: '短信已送达 · AI已接通', feedback: '—',
+    status: 'waiting', overdue: true, device: 'WL-0102 雷达水位计',
+    raw: { warningId: 'YJ202612020018', pointCode: 'P006', warningType: 'WATER_LEVEL_OVER', warningValue: 38.16, threshold: 38.0, deviceCode: 'WL-0102', pushTime: '2026-12-02T22:41:12+08:00', vendor: '水文感知平台' }
+  },
+  {
+    id: 'YJ202612020015', time: '2026-12-02 19:26', point: '监测点 A-04', pointId: 'P004', town: '片区三',
+    type: '水位超限', value: '35.62 m（阈值 35.50 m）', judge: '真实', notify: '短信已送达 · AI未接', feedback: '险情属实',
+    status: 'fed', overdue: false, device: 'WL-0064 雷达水位计',
+    raw: { warningId: 'YJ202612020015', pointCode: 'P004', warningType: 'WATER_LEVEL_OVER', warningValue: 35.62, threshold: 35.5, deviceCode: 'WL-0064', pushTime: '2026-12-02T19:26:33+08:00', vendor: '水文感知平台' }
+  },
+  {
+    id: 'YJ202612020009', time: '2026-12-02 15:08', point: '监测点 A-09', pointId: 'P009', town: '片区一',
+    type: '雨量超限', value: '56.8 mm/h（阈值 50.0 mm/h）', judge: '真实', notify: '短信已送达 · AI已接通', feedback: '无险情',
+    status: 'closed', overdue: false, device: 'RG-0101 翻斗式雨量计',
+    raw: { warningId: 'YJ202612020009', pointCode: 'P009', warningType: 'RAIN_OVER', warningValue: 56.8, threshold: 50.0, deviceCode: 'RG-0101', pushTime: '2026-12-02T15:08:20+08:00', vendor: '水文感知平台' }
+  },
+  {
+    id: 'YJ202612010021', time: '2026-12-01 21:33', point: '监测点 A-10', pointId: 'P010', town: '片区十八',
+    type: '水位超限', value: '4.02 m（阈值 4.60 m）', judge: '误报', notify: '未发送', feedback: '—',
+    status: 'false', overdue: false, device: 'WL-0176 压力式水位计',
+    raw: { warningId: 'YJ202612010021', pointCode: 'P010', warningType: 'WATER_LEVEL_OVER', warningValue: 4.62, threshold: 4.6, deviceCode: 'WL-0176', pushTime: '2026-12-01T21:33:09+08:00', vendor: '水文感知平台' }
+  },
+  {
+    id: 'YJ202612010014', time: '2026-12-01 16:47', point: '监测点 A-12', pointId: 'P012', town: '片区八',
+    type: '设备离线', value: '离线 46 分钟', judge: '真实', notify: '短信已送达 · AI已接通', feedback: '需支援',
+    status: 'closed', overdue: false, device: 'WL-0042 雷达水位计',
+    raw: { warningId: 'YJ202612010014', pointCode: 'P012', warningType: 'DEVICE_OFFLINE', warningValue: 46, threshold: 30, deviceCode: 'WL-0042', pushTime: '2026-12-01T16:47:55+08:00', vendor: '水文感知平台' }
+  },
+  {
+    id: 'YJ202611300026', time: '2026-11-30 10:15', point: '监测点 A-17', pointId: 'P017', town: '片区二',
+    type: '雨量超限', value: '52.6 mm/h（阈值 50.0 mm/h）', judge: '真实', notify: '短信已送达 · AI已接通', feedback: '无险情',
+    status: 'closed', overdue: false, device: 'RG-0031 翻斗式雨量计',
+    raw: { warningId: 'YJ202611300026', pointCode: 'P017', warningType: 'RAIN_OVER', warningValue: 52.6, threshold: 50.0, deviceCode: 'RG-0031', pushTime: '2026-11-30T10:15:44+08:00', vendor: '水文感知平台' }
+  },
+  {
+    id: 'YJ202611300011', time: '2026-11-30 07:02', point: '监测点 A-20', pointId: 'P020', town: '片区十二',
+    type: '设备离线', value: '离线 2 小时 12 分', judge: '真实', notify: '短信已送达 · AI未接', feedback: '险情属实',
+    status: 'waiting', overdue: false, device: 'RG-0053 翻斗式雨量计',
+    raw: { warningId: 'YJ202611300011', pointCode: 'P020', warningType: 'DEVICE_OFFLINE', warningValue: 132, threshold: 30, deviceCode: 'RG-0053', pushTime: '2026-11-30T07:02:18+08:00', vendor: '水文感知平台' }
+  }
+];
+
+const TEAMS = [
+  { id: 'T1', name: '片区一防汛巡护队', unit: '片区一人民政府', leader: '人员A', count: 8, points: 6 },
+  { id: 'T2', name: '片区二应急抢险队', unit: '片区二人民政府', leader: '人员B', count: 11, points: 9 },
+  { id: 'T3', name: '片区三水务站', unit: '片区三人民政府', leader: '人员C', count: 6, points: 5 },
+  { id: 'T4', name: '片区五防汛队', unit: '片区五人民政府', leader: '人员E', count: 9, points: 8 },
+  { id: 'T5', name: '片区七巡护队', unit: '片区七人民政府', leader: '人员I', count: 7, points: 6 },
+  { id: 'T6', name: '片区六巡护队', unit: '片区六办事处', leader: '人员F', count: 5, points: 4 }
+];
+
+const PERSONS = [
+  { name: '人员A', role: '点位负责人', phone: '138****0000', points: '监测点 A-01、监测点 A-09', team: '片区一防汛巡护队', status: '正常' },
+  { name: '人员B', role: '点位负责人', phone: '138****0000', points: '监测点 A-02、监测点 A-03、监测点 A-17', team: '片区二应急抢险队', status: '正常' },
+  { name: '人员C', role: '点位负责人', phone: '138****0000', points: '监测点 A-04、监测点 A-18', team: '片区三水务站', status: '正常' },
+  { name: '人员E', role: '点位负责人', phone: '138****0000', points: '监测点 A-06', team: '片区五防汛队', status: '正常' },
+  { name: '人员F', role: '平台管理员', phone: '138****0000', points: '—', team: '片区六巡护队', status: '正常' },
+  { name: '人员G', role: '点位负责人', phone: '138****0000', points: '监测点 A-08', team: '片区六巡护队', status: '正常' },
+  { name: '人员I', role: '点位负责人', phone: '138****0000', points: '监测点 A-11', team: '片区七巡护队', status: '正常' },
+  { name: '人员O', role: '点位负责人', phone: '138****0000', points: '监测点 A-20', team: '片区三水务站', status: '停用' }
+];
+
+</script>
+<script>
+/* 水文监测预警平台 · Demo 交互 */
+'use strict';
+
+const $ = (s, r = document) => r.querySelector(s);
+const $ = (s, r = document) => Array.from(r.querySelectorAll(s));
+const clamp = (v, a, b) => Math.min(b, Math.max(a, v));
+const esc = s => String(s).replace(/[&<>"']/g, m => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[m]));
+const nowHM = () => new Date().toTimeString().slice(0, 5);
+const nowHMS = () => new Date().toTimeString().slice(0, 8);
+
+const state = {
+  view: 'map',
+  selectedPoint: 'P001',
+  mapFilter: 'all',
+  mapSearch: '',
+  warnings: WARNINGS,
+  currentWarningId: null,
+  sound: true,
+  voice: true,
+  video: { split: 4, auto: false, interval: 10, selected: POINTS.slice(0, 9).map(p => p.id), offset: 0, timer: null },
+  statsTab: 'warning',
+  teamId: 'T1',
+  points: POINTS,
+  drawerPointId: null,
+  judgeTimer: null,
+  judgeStart: 0,
+  mobilePhotoCount: 0,
+  mobileSubmitted: false
+};
+
+/* API 联调模式：通过 ?api=http://localhost:8080 启用，未启用时保持本地演示 */
+const API = {
+  base: (new URLSearchParams(location.search).get('api') || '').replace(/\/+$/, ''),
+  token: '',
+  enabled: false
+};
+
+const STATUS_META = {
+  pending: { label: '待研判', cls: 'tag-orange' },  waiting: { label: '待反馈', cls: 'tag-yellow' },
+  fed: { label: '已反馈', cls: 'tag-green' },
+  closed: { label: '已闭环', cls: 'tag-teal' },
+  false: { label: '误报完结', cls: 'tag-gray' }
+};
+const POINT_STATUS = {
+  normal: { label: '正常', cls: 'tag-blue' },
+  alert: { label: '预警中', cls: 'tag-red' },
+  offline: { label: '离线', cls: 'tag-gray' }
+};
+const fmtStatus = s => STATUS_META[s] || { label: s, cls: 'tag-gray' };
+
+/* ---------------- 通用 UI ---------------- */
+function toast(msg, type = 'ok') {
+  const el = document.createElement('div');
+  el.className = 'toast ' + type;
+  el.textContent = msg;
+  $('#toast-wrap').appendChild(el);
+  setTimeout(() => { el.style.opacity = '0'; el.style.transition = 'opacity .25s'; }, 2600);
+  setTimeout(() => el.remove(), 2950);
+}
+
+let modalConfirm = null;
+function openModal({ title, sub = '', body = '', confirmText = '确定', cancelText = '取消', hideCancel = false, onConfirm = null }) {
+  $('#modalTitle').textContent = title;
+  $('#modalSub').textContent = sub;
+  $('#modalBody').innerHTML = body;
+  const foot = $('#modalFoot');
+  foot.innerHTML = `${hideCancel ? '' : `<button class="btn btn-ghost" data-modal-cancel>${cancelText}</button>`}
+    <button class="btn btn-primary" data-modal-ok>${confirmText}</button>`;
+  modalConfirm = onConfirm;
+  $('#modalOverlay').classList.add('open');
+}
+function closeModal() {
+  $('#modalOverlay').classList.remove('open');
+  modalConfirm = null;
+}
+$('#modalClose').addEventListener('click', closeModal);
+$('#modalOverlay').addEventListener('click', e => { if (e.target.id === 'modalOverlay') closeModal(); });
+$('#modalOverlay').addEventListener('click', e => {
+  if (e.target.closest('[data-modal-cancel]')) closeModal();
+  if (e.target.closest('[data-modal-ok]')) {
+    const fn = modalConfirm;
+    closeModal();
+    if (fn) fn();
+  }
+});
+
+/* 摄像头画面 */
+function camHTML(name, opts = {}) {
+  const { rain = false, offline = false } = opts;
+  if (offline) {
+    return `<div class="cam offline"><div class="cam-offline-msg">
+      <svg width="24" height="24"><use href="#ico-camera"/></svg>
+      <span>设备离线 · 最后画面 08:41:06</span></div></div>`;
+  }
+  return `<div class="cam ${rain ? 'rain' : ''}">
+    <div class="cam-scene">
+      <div class="sun"></div>
+      <svg class="ridge far" viewBox="0 0 400 100" preserveAspectRatio="none"><path d="M0 100 60 46 120 76 190 30 260 70 330 40 400 78V100Z"/></svg>
+      <svg class="ridge" viewBox="0 0 400 100" preserveAspectRatio="none"><path d="M0 100 70 62 140 88 210 52 290 84 350 58 400 82V100Z"/></svg>
+      <div class="bank"></div>
+      <div class="water"></div>
+      <div class="gauge"></div>
+    </div>
+    <div class="cam-scan"></div>
+    <div class="cam-rain"></div>
+    <div class="cam-hud">
+      <span class="cam-tag"><i class="rec"></i>LIVE · 1080P</span>
+      <div class="cam-name"><span>${esc(name)}</span><span class="q">球机 · ${nowHMS()}</span></div>
+    </div>
+  </div>`;
+}
+
+/* PTZ：所有云台按钮统一委托 */
+document.addEventListener('click', e => {
+  const btn = e.target.closest('[data-ptz]');
+  if (btn) {
+    const wrap = btn.closest('.cam-wrap');
+    let cam = wrap ? wrap.querySelector('.cam') : null;
+    if (!cam) cam = $('#videoGrid .cam');
+    if (cam) ptzAction(cam, btn.dataset.ptz);
+    return;
+  }
+  const preset = e.target.closest('[data-preset]');
+  if (preset) {
+    const wrap = preset.closest('.cam-wrap');
+    let cam = wrap ? wrap.querySelector('.cam') : $('#videoGrid .cam');
+    if (cam) ptzPreset(cam, preset.dataset.preset);
+  }
+});
+function ptzAction(cam, act) {
+  let z = +(cam.dataset.zoom || 1), x = +(cam.dataset.px || 0), y = +(cam.dataset.py || 0);
+  if (act === 'left') x = clamp(x + 7, -28, 28);
+  if (act === 'right') x = clamp(x - 7, -28, 28);
+  if (act === 'up') y = clamp(y + 5, -20, 20);
+  if (act === 'down') y = clamp(y - 5, -20, 20);
+  if (act === 'zoom-in') z = clamp(z + 0.2, 1, 2.4);
+  if (act === 'zoom-out') z = clamp(z - 0.2, 1, 2.4);
+  if (act === 'home') { x = 0; y = 0; z = 1; }
+  applyCam(cam, x, y, z);
+  if (act === 'home') toast('云台已一键归位', 'ok');
+}
+function ptzPreset(cam, n) {
+  const map = { '1': [-10, 6, 1.7], '2': [13, -5, 1.35], '3': [-18, 1, 1.5] };
+  const v = map[n] || [0, 0, 1];
+  applyCam(cam, v[0], v[1], v[2]);
+  toast(`已调用预置位 ${n}`, 'ok');
+}
+function applyCam(cam, x, y, z) {
+  cam.dataset.px = x; cam.dataset.py = y; cam.dataset.zoom = z;
+  const scene = cam.querySelector('.cam-scene');
+  if (scene) scene.style.transform = `translate(${x}%, ${y}%) scale(${z})`;
+}
+
+/* ---------------- 路由 ---------------- */
+function showView(name) {
+  state.view = name;
+  $('.view').forEach(v => v.classList.toggle('active', v.id === 'view-' + name));
+  $('.nav-btn').forEach(b => b.classList.toggle('active', b.dataset.view === name));
+  const main = $('main');
+  if (main) main.scrollTop = 0;
+  if (name === 'detail') renderDetail();
+  if (name === 'video') { renderVideo(); setAutoPoll(state.video.auto); }
+  if (name === 'warnings') renderWarnings();
+  if (name === 'points') renderPointTable();
+  if (name === 'team') renderTeams();
+  if (name === 'stats') renderStats();
+  if (name === 'judge') startJudgeCountdown();
+  else stopJudgeCountdown();
+  if (name !== 'video') { clearInterval(state.video.timer); state.video.timer = null; }
+}
+document.addEventListener('click', e => {
+  const t = e.target.closest('[data-view]');
+  if (t && !t.closest('.nav')) showView(t.dataset.view);
+});
+$('#mainNav .nav-btn').forEach(b => b.addEventListener('click', () => showView(b.dataset.view)));
+
+/* 时钟 */
+function tickClock() {
+  const d = new Date();
+  $('#clockTime').textContent = d.toTimeString().slice(0, 8);
+  const week = ['日', '一', '二', '三', '四', '五', '六'][d.getDay()];
+  $('#clockDate').textContent = `${d.getFullYear()}年${d.getMonth() + 1}月${d.getDate()}日 星期${week}`;
+}
+tickClock(); setInterval(tickClock, 1000);
+
+/* 提示音 */
+function beep() {
+  if (!state.sound) return;
+  try {
+    const Ctx = window.AudioContext || window.webkitAudioContext;
+    const ctx = new Ctx();
+    const o = ctx.createOscillator(), g = ctx.createGain();
+    o.type = 'sine'; o.frequency.setValueAtTime(880, ctx.currentTime);
+    o.frequency.setValueAtTime(660, ctx.currentTime + 0.18);
+    g.gain.setValueAtTime(0.07, ctx.currentTime);
+    g.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 0.5);
+    o.connect(g); g.connect(ctx.destination);
+    o.start(); o.stop(ctx.currentTime + 0.5);
+  } catch (err) { /* ignore */ }
+}
+$('#soundBtn').addEventListener('click', function () {
+  state.sound = !state.sound;
+  this.classList.toggle('on', state.sound);
+  this.classList.toggle('off', !state.sound);
+  $('#soundIcon').setAttribute('href', state.sound ? '#ico-volume' : '#ico-mute');
+  toast(state.sound ? '预警提示音已开启' : '预警提示音已关闭', state.sound ? 'ok' : 'warn');
+  if (state.sound) beep();
+});
+
+/* 语音播报（浏览器 TTS） */
+const speech = window.speechSynthesis;
+const speechOK = () => !!(speech && window.SpeechSynthesisUtterance);
+function pickZhVoice() {
+  if (!speechOK()) return null;
+  const voices = speech.getVoices() || [];
+  return voices.find(v => /^zh[-_]CN/i.test(v.lang) && /Xiaoxiao|Huihui|Yunxi|Kangkang|Yaoyao|Ting|Chinese|中文/i.test(v.name))
+    || voices.find(v => /^zh/i.test(v.lang)) || null;
+}
+function speakText(text) {
+  if (!state.voice) return false;
+  if (!speechOK()) { toast('当前浏览器不支持语音播报', 'warn'); return false; }
+  try {
+    speech.cancel();
+    const u = new SpeechSynthesisUtterance(text);
+    u.lang = 'zh-CN'; u.rate = 0.95; u.pitch = 1; u.volume = 1;
+    u.onstart = () => { if (state.voice) $('#voiceLabel').textContent = '播报中…'; };
+    u.onend = () => syncVoiceControl();
+    u.onerror = () => syncVoiceControl();
+    const v = pickZhVoice();
+    if (v) u.voice = v;
+    speech.speak(u);
+    return true;
+  } catch (err) { return false; }
+}
+function speakWarning(w) {
+  if (!w) return false;
+  const raw = String(w.value || '');
+  const valuePart = raw.replace(/（[^）]*）/g, '').trim();
+  const threshold = (raw.match(/阈值\s*([\d.]+)/) || [])[1];
+  let text = `预警提醒。${w.town}${w.point}发生${w.type}。当前${valuePart}`;
+  if (threshold) text += `，阈值${threshold}`;
+  text += '。请立即进入平台研判处置。';
+  text = text.replace(/mm\/h/gi, '毫米每小时').replace(/\bmm\b/gi, '毫米').replace(/\bm\b/gi, '米');
+  return speakText(text);
+}
+function syncVoiceControl() {
+  const btn = $('#voiceBtn');
+  btn.classList.toggle('on', state.voice);
+  btn.classList.toggle('off', !state.voice);
+  $('#voiceIcon').setAttribute('href', state.voice ? '#ico-volume' : '#ico-mute');
+  $('#voiceLabel').textContent = state.voice ? '语音播报 开' : '语音播报 关';
+}
+$('#voiceBtn').addEventListener('click', () => {
+  state.voice = !state.voice;
+  if (!state.voice) { try { speech.cancel(); } catch (err) { /* ignore */ } }
+  syncVoiceControl();
+  toast(state.voice ? '预警语音播报已开启' : '预警语音播报已关闭', state.voice ? 'ok' : 'warn');
+  if (state.voice) speakText('预警语音播报已开启。');
+});
+$('#detailVoiceBtn').addEventListener('click', () => {
+  const list = state.warnings.filter(x => x.pointId === state.selectedPoint);
+  const w = list.find(x => x.status === 'pending' || x.status === 'waiting') || list[0];
+  if (!w) { toast('当前点位暂无预警记录', 'warn'); return; }
+  if (!speechOK()) { toast('当前浏览器不支持语音播报', 'warn'); return; }
+  state.voice = true; syncVoiceControl();
+  speakWarning(w);
+});
+if (!speechOK()) {
+  state.voice = false;
+  $('#voiceBtn').disabled = true;
+  $('#voiceLabel').textContent = '语音播报不可用';
+} else {
+  syncVoiceControl();
+}
+
+/* ---------------- 地图 ---------------- */
+const mapT = { x: 0, y: 0, k: 1 };
+const mapWorld = $('#mapWorld');
+const mapSvg = $('#regionMap');
+
+function renderMarkers() {
+  const layer = $('#pointsLayer');
+  layer.innerHTML = state.points.map(p => `
+    <g class="marker ${p.status === 'alert' ? 'alert' : ''} ${p.status === 'offline' ? 'offline' : ''} ${p.id === state.selectedPoint ? 'sel' : ''}" data-id="${p.id}" transform="translate(${p.x},${p.y})">
+      ${p.status === 'alert' ? '<circle class="pulse" r="10"></circle>' : ''}
+      <circle class="halo" r="13"></circle>
+      <circle class="dot" r="6"></circle>
+      <circle class="core" r="2.2"></circle>
+      <text class="m-label" y="-16">${esc(p.name)}</text>
+    </g>`).join('');
+  applyMapFilter();
+}
+function applyMapFilter() {
+  const q = state.mapSearch.trim();
+  $('#pointsLayer .marker').forEach(g => {
+    const p = state.points.find(x => x.id === g.dataset.id);
+    let dim = false;
+    if (state.mapFilter !== 'all' && p.status !== state.mapFilter) dim = true;
+    if (q && !(p.name.includes(q) || p.town.includes(q) || p.id.toLowerCase().includes(q.toLowerCase()))) dim = true;
+    g.classList.toggle('dim', dim);
+  });
+}
+function applyMap() {
+  mapWorld.setAttribute('transform', `translate(${mapT.x} ${mapT.y}) scale(${mapT.k})`);
+}
+
+function selectPoint(id, opts = {}) {
+  const p = state.points.find(x => x.id === id);
+  if (!p) return;
+  state.selectedPoint = id;
+  $('#pointsLayer .marker').forEach(g => g.classList.toggle('sel', g.dataset.id === id));
+
+  $('#selName').textContent = p.name;
+  $('#selMeta').textContent = `${p.town} · ${p.type} · ${p.id}`;
+  const st = POINT_STATUS[p.status];
+  $('#selStatus').textContent = st.label;
+  $('#selStatus').className = 'tag ' + st.cls;
+  $('#selStatus').style.background = p.status === 'alert' ? '' : '';
+  $('#selRain').textContent = p.status === 'offline' ? '--' : p.rain.toFixed(1);
+  $('#selRainSub').textContent = p.status === 'offline' ? '设备离线' : `1h 累计 ${p.rain1h.toFixed(1)}mm`;
+  const hasLevel = p.type !== '雨量站';
+  $('#selLevel').textContent = hasLevel ? (p.status === 'offline' ? '--' : p.level.toFixed(2)) : '--';
+  $('#selLevelSub').textContent = hasLevel ? `阈值 ${p.limit.toFixed(2)}m${p.level > p.limit ? ' · 超限' : ' · 正常'}` : '该点位无水位设备';
+  $('#selLevelCell').classList.toggle('over', hasLevel && p.level > p.limit);
+  $('#selPressure').textContent = hasLevel ? (p.status === 'offline' ? '--' : p.pressure) : '--';
+  $('#selPressureSub').textContent = p.status === 'offline' ? '设备离线，最后更新 ' + p.updated : `${p.devices} · 均在线`;
+  $('#selOwner').textContent = p.owner;
+  $('#selPhone').textContent = p.phone;
+  $('#selTeam').textContent = p.team;
+  $('#selUpdated').textContent = p.updated;
+  $('#selCam').innerHTML = camHTML(p.name, { rain: p.status === 'alert', offline: p.status === 'offline' });
+
+  if (opts.popup !== false) showPointPopup(p);
+}
+function showPointPopup(p) {
+  const pop = $('#mapPopup');
+  const st = POINT_STATUS[p.status];
+  const hasLevel = p.type !== '雨量站';
+  const over = hasLevel && p.level > p.limit;
+  pop.innerHTML = `
+    <div class="mp-head">
+      <div>
+        <div class="mp-title">${p.status === 'alert' ? '<i class="mini-dot"></i>' : ''}${esc(p.name)}</div>
+        <div class="mp-meta">${p.town} · ${p.type} · ${p.id} · 更新 ${p.updated}</div>
+      </div>
+      <button class="mp-close" data-close-popup>✕</button>
+    </div>
+    <div class="mp-body">
+      <div class="mp-data">
+        <div class="mp-cell"><span>实时雨量</span><strong>${p.status === 'offline' ? '--' : p.rain.toFixed(1)}</strong><em>mm/h</em></div>
+        <div class="mp-cell ${over ? 'over' : ''}"><span>实时水位</span><strong>${hasLevel ? (p.status === 'offline' ? '--' : p.level.toFixed(2)) : '--'}</strong><em>m</em></div>
+        <div class="mp-cell"><span>水压</span><strong>${hasLevel && p.status !== 'offline' ? p.pressure : '--'}</strong><em>kPa</em></div>
+      </div>
+      <div class="mp-cam">${camHTML(p.name, { rain: p.status === 'alert', offline: p.status === 'offline' })}</div>
+      <div class="mp-owner"><span>负责人 ${esc(p.owner)} · ${p.phone}</span><span>${esc(p.team)}</span></div>
+      <div class="mp-actions">
+        <button class="btn btn-primary btn-sm" data-view="detail">查看详情</button>
+        <button class="btn btn-dark btn-sm" data-view="video">实时视频</button>
+      </div>
+    </div>`;
+  pop.classList.remove('hidden');
+  const marker = $(`#pointsLayer .marker[data-id="${p.id}"] .dot`);
+  const stage = $('#mapStage').getBoundingClientRect();
+  if (!marker) return;
+  const r = marker.getBoundingClientRect();
+  let left = r.left - stage.left + 18;
+  let top = r.top - stage.top - 30;
+  left = clamp(left, 12, stage.width - 318);
+  top = clamp(top, 66, stage.height - 330);
+  pop.style.left = left + 'px';
+  pop.style.top = top + 'px';
+}
+$('#pointsLayer').addEventListener('click', e => {
+  const g = e.target.closest('.marker');
+  if (!g) return;
+  if (e.target.classList.contains('label')) return;
+  selectPoint(g.dataset.id);
+});
+mapSvg.addEventListener('click', e => {
+  if (e.target.closest('.marker')) return;
+  if (mapDragMoved) return;
+  $('#mapPopup').classList.add('hidden');
+});
+document.addEventListener('click', e => {
+  if (e.target.closest('[data-close-popup]')) $('#mapPopup').classList.add('hidden');
+});
+
+/* 地图拖拽 / 缩放 */
+let dragging = false, dragStart = null, mapDragMoved = false;
+mapSvg.addEventListener('pointerdown', e => {
+  if (e.target.closest('.marker')) return;
+  dragging = true; mapDragMoved = false;
+  dragStart = { x: e.clientX, y: e.clientY, tx: mapT.x, ty: mapT.y };
+  mapSvg.classList.add('dragging');
+  mapSvg.setPointerCapture(e.pointerId);
+});
+mapSvg.addEventListener('pointermove', e => {
+  if (!dragging) return;
+  const rect = mapSvg.getBoundingClientRect();
+  const dx = (e.clientX - dragStart.x) / rect.width * 1000;
+  const dy = (e.clientY - dragStart.y) / rect.height * 660;
+  if (Math.abs(dx) + Math.abs(dy) > 3) mapDragMoved = true;
+  mapT.x = dragStart.tx + dx;
+  mapT.y = dragStart.ty + dy;
+  applyMap();
+  if (mapDragMoved) $('#mapPopup').classList.add('hidden');
+});
+mapSvg.addEventListener('pointerup', () => {
+  dragging = false;
+  mapSvg.classList.remove('dragging');
+  setTimeout(() => { mapDragMoved = false; }, 60);
+});
+mapSvg.addEventListener('wheel', e => {
+  e.preventDefault();
+  const rect = mapSvg.getBoundingClientRect();
+  const mx = (e.clientX - rect.left) / rect.width * 1000;
+  const my = (e.clientY - rect.top) / rect.height * 660;
+  const factor = e.deltaY < 0 ? 1.12 : 0.9;
+  const k2 = clamp(mapT.k * factor, 0.7, 3.2);
+  mapT.x = mx - (mx - mapT.x) * (k2 / mapT.k);
+  mapT.y = my - (my - mapT.y) * (k2 / mapT.k);
+  mapT.k = k2;
+  applyMap();
+  $('#mapPopup').classList.add('hidden');
+}, { passive: false });
+
+$('.map-zoom button').forEach(btn => {
+  btn.addEventListener('click', () => {
+    const act = btn.dataset.zoom;
+    if (act === 'reset') { mapT.x = 0; mapT.y = 0; mapT.k = 1; }
+    if (act === 'in') mapT.k = clamp(mapT.k * 1.25, 0.7, 3.2);
+    if (act === 'out') mapT.k = clamp(mapT.k / 1.25, 0.7, 3.2);
+    applyMap();
+    $('#mapPopup').classList.add('hidden');
+  });
+});
+
+/* 搜索与筛选 */
+$('#mapSearch').addEventListener('input', e => {
+  state.mapSearch = e.target.value;
+  applyMapFilter();
+});
+$('#mapSearch').addEventListener('keydown', e => {
+  if (e.key !== 'Enter') return;
+  const q = state.mapSearch.trim();
+  const hit = state.points.find(p => p.name.includes(q) || p.town.includes(q));
+  if (hit) { selectPoint(hit.id); toast('已定位至 ' + hit.name, 'ok'); }
+  else toast('未找到匹配点位', 'warn');
+});
+$('#mapFilter .chip').forEach(c => c.addEventListener('click', () => {
+  $('#mapFilter .chip').forEach(x => x.classList.remove('active'));
+  c.classList.add('active');
+  state.mapFilter = c.dataset.filter;
+  applyMapFilter();
+}));
+
+/* 预警动态 */
+function renderFeed() {
+  const list = state.warnings.slice(0, 5);
+  $('#alertFeed').innerHTML = list.map(w => {
+    const st = fmtStatus(w.status);
+    return `<button class="feed-item" data-feed="${w.id}">
+      <span class="fi-time">${w.time.slice(11, 16)}</span>
+      <span class="fi-main"><span class="fi-name">${esc(w.point)}</span><span class="fi-type">${esc(w.type)} · ${esc(w.town)}</span></span>
+      <span class="tag ${st.cls}" style="height:20px;font-size:10.5px">${st.label}</span>
+    </button>`;
+  }).join('');
+}
+$('#alertFeed').addEventListener('click', e => {
+  const item = e.target.closest('[data-feed]');
+  if (!item) return;
+  const w = state.warnings.find(x => x.id === item.dataset.feed);
+  if (!w) return;
+  selectPoint(w.pointId);
+  toast(`已定位 ${w.point} · ${w.type}`, 'warn');
+});
+
+function refreshCounts() {
+  const pending = state.warnings.filter(w => w.status === 'pending').length;
+  $('#navAlertCount').textContent = pending;
+  $('#navAlertBadge').textContent = pending;
+  $('#statAlert').textContent = state.points.filter(p => p.status === 'alert').length;
+  $('#kpiPending').innerHTML = `${pending}<small>条</small>`;
+}
+
+/* 模拟预警推送 */
+let simIndex = 0;
+$('#simulateBtn').addEventListener('click', () => {
+  if (API.enabled) { simulateViaApi(); return; }
+  const candidates = ['P016', 'P009', 'P006', 'P024'];
+  const pid = candidates[simIndex % candidates.length]; simIndex++;
+  const p = state.points.find(x => x.id === pid);
+  p.status = 'alert';
+  p.rain = +(58 + Math.random() * 16).toFixed(1);
+  p.rain1h = +(Math.max(30, p.rain - 12)).toFixed(1);
+  p.level = +(p.limit + 0.25).toFixed(2);
+  p.updated = nowHMS();
+  const d = new Date();
+  const pad = n => String(n).padStart(2, '0');
+  const localDate = `${d.getFullYear()}${pad(d.getMonth() + 1)}${pad(d.getDate())}`;
+  const localTime = `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())} ${pad(d.getHours())}:${pad(d.getMinutes())}`;
+  const wid = 'YJ' + localDate + String(Math.floor(Math.random() * 900) + 100);
+  const warning = {
+    id: wid, time: localTime, point: p.name, pointId: p.id, town: p.town,
+    type: '雨量超限', value: `${p.rain.toFixed(1)} mm/h（阈值 50.0 mm/h）`, judge: '—', notify: '待通知', feedback: '—',
+    status: 'pending', overdue: false, device: 'RG-0' + Math.floor(Math.random() * 90 + 10) + ' 翻斗式雨量计',
+    raw: { warningId: wid, pointCode: p.id, warningType: 'RAIN_OVER', warningValue: p.rain, threshold: 50, deviceCode: 'RG-0088', pushTime: new Date().toISOString(), vendor: '水文感知平台' }
+  };
+  state.warnings.unshift(warning);
+  renderMarkers(); refreshCounts(); renderFeed(); renderWarnings();
+  selectPoint(p.id);
+  beep();
+  speakWarning(warning);
+  toast(`接收厂家平台预警：${p.name} 雨量超限`, 'error');
+});
+
+/* ---------------- 点位详情 ---------------- */
+function renderDetail() {
+  const p = state.points.find(x => x.id === state.selectedPoint) || state.points[0];
+  $('#dtName').textContent = p.name;
+  $('#dtMeta').textContent = `${p.id} · ${p.town} · ${p.type}`;
+  $('#dtOwner').textContent = p.owner;
+  $('#dtPhone').textContent = p.phone;
+  $('#dtTeam').textContent = p.team;
+  const st = POINT_STATUS[p.status];
+  $('#dtStatus').textContent = st.label;
+  $('#dtRain').textContent = p.status === 'offline' ? '--' : p.rain.toFixed(1);
+  $('#dtRainSub').textContent = p.status === 'offline' ? '设备离线 · 最后更新 ' + p.updated : `1h 累计 ${p.rain1h.toFixed(1)}mm · 24h 累计 ${p.rain24.toFixed(1)}mm`;
+  const hasLevel = p.type !== '雨量站';
+  const over = hasLevel && p.level > p.limit;
+  $('#dtLevel').textContent = hasLevel ? (p.status === 'offline' ? '--' : p.level.toFixed(2)) : '--';
+  $('#dtLevelSub').textContent = hasLevel ? `预警阈值 ${p.limit.toFixed(2)}m ${over ? '· 超限 ' + (p.level - p.limit).toFixed(2) + 'm' : '· 正常'}` : '该点位无水位设备';
+  const levelCard = $('#dtLevelCard');
+  levelCard.classList.toggle('alert-card', over);
+  const levelTag = levelCard.querySelector('.dc-label .tag');
+  levelTag.textContent = hasLevel ? (over ? '超阈值' : '正常') : '无设备';
+  levelTag.className = 'tag ' + (hasLevel ? (over ? 'tag-orange' : 'tag-green') : 'tag-gray');
+  $('#dtPressure').textContent = hasLevel && p.status !== 'offline' ? p.pressure : '--';
+  $('#dtUpdated').textContent = '最后更新 ' + p.updated;
+  $('#detailCam').outerHTML = camHTML(p.name, { rain: p.status === 'alert', offline: p.status === 'offline' }).replace('<div class="cam ', '<div id="detailCam" class="cam ');
+  renderDetailTrend('24h');
+  const rows = state.warnings.filter(w => w.point === p.name);
+  $('#detailHistory').innerHTML = rows.length ? rows.map(w => {
+    const s = fmtStatus(w.status);
+    return `<tr><td class="link-id">${w.id}</td><td>${w.time}</td><td>${w.type}</td><td>${w.value}</td><td>${w.judge}</td>
+      <td><span class="tag ${s.cls}">${s.label}</span></td></tr>`;
+  }).join('') : '<tr><td colspan="6" style="text-align:center;color:#9bacc0;padding:22px">暂无预警记录</td></tr>';
+}
+$('#detailTrendTabs').addEventListener('click', e => {
+  const b = e.target.closest('[data-range]');
+  if (!b) return;
+  $('#detailTrendTabs .tab-btn').forEach(x => x.classList.remove('active'));
+  b.classList.add('active');
+  renderDetailTrend(b.dataset.range);
+});
+function seedRand(str) {
+  let s = 0; for (let i = 0; i < str.length; i++) s += str.charCodeAt(i) * (i + 3);
+  return () => { s = (s * 9301 + 49297) % 233280; return s / 233280; };
+}
+function renderDetailTrend(range) {
+  const p = state.points.find(x => x.id === state.selectedPoint) || state.points[0];
+  const n = range === '24h' ? 24 : 7;
+  const rnd = seedRand(p.id + range);
+  const labels = range === '24h'
+    ? Array.from({ length: n }, (_, i) => `${String((i + 9) % 24).padStart(2, '0')}:00`)
+    : ['11-27', '11-28', '11-29', '11-30', '12-01', '12-02', '12-03'];
+  let lv = p.level - (range === '24h' ? 0.18 : 0.32);
+  const levelData = Array.from({ length: n }, () => {
+    lv += (rnd() - 0.38) * (range === '24h' ? 0.075 : 0.16);
+    return +lv.toFixed(2);
+  });
+  const rainData = Array.from({ length: n }, () => +(Math.max(0, p.rain * (0.2 + rnd()))).toFixed(1));
+  $('#detailTrend').innerHTML = `<div class="chart-legend" style="padding:0 8px 6px">
+      <span><i style="background:#2b8bf0"></i>水位（m）</span>
+      <span><i style="background:#22c8dc"></i>雨量（mm/h）</span>
+      <span style="color:#9bacc0">双轴示意</span>
+    </div>` + lineChart({
+    labels, series: [
+      { name: '水位', color: '#2b8bf0', data: levelData, area: true },
+      { name: '雨量', color: '#22c8dc', data: rainData }
+    ], height: 236, normalize: true, minZero: false, unit: ''
+  });
+}
+
+/* ---------------- 图表 ---------------- */
+let chartSeq = 0;
+function lineChart({ labels, series, height = 250, normalize = false, minZero = true, unit = '' }) {
+  const width = 760, pad = { l: 46, r: 18, t: 18, b: 30 };
+  const w = width - pad.l - pad.r, h = height - pad.t - pad.b;
+  const ranges = series.map(s => {
+    const mn = Math.min(...s.data), mx = Math.max(...s.data);
+    return { mn, mx };
+  });
+  const rawMin = Math.min(...ranges.map(r => r.mn));
+  const rawMax = Math.max(...ranges.map(r => r.mx));
+  const span = (rawMax - rawMin) || Math.abs(rawMax) || 1;
+  const axisMin = minZero ? 0 : rawMin - span * 0.18;
+  const axisMax = rawMax + span * 0.18;
+  const labelMin = normalize ? ranges[0].mn - ((ranges[0].mx - ranges[0].mn) || 1) * 0.18 : axisMin;
+  const labelMax = normalize ? ranges[0].mx + ((ranges[0].mx - ranges[0].mn) || 1) * 0.18 : axisMax;
+  const prec = (labelMax - labelMin) < 1 ? 2 : (labelMax - labelMin) < 10 ? 1 : 0;
+  const xAt = i => pad.l + (labels.length === 1 ? w / 2 : i * w / (labels.length - 1));
+  const yAt = (v, si) => {
+    if (normalize) {
+      const r = ranges[si];
+      const d = (r.mx - r.mn) || 1;
+      return pad.t + h * 0.94 - ((v - r.mn) / d) * h * 0.84;
+    }
+    return pad.t + h - ((v - axisMin) / (axisMax - axisMin)) * h;
+  };
+  let out = `<svg viewBox="0 0 ${width} ${height}" preserveAspectRatio="none" style="width:100%;height:${height}px">`;
+  out += `<defs>`;
+  series.forEach((s, i) => {
+    out += `<linearGradient id="lg${chartSeq}_${i}" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="${s.color}" stop-opacity=".26"/>
+      <stop offset="1" stop-color="${s.color}" stop-opacity="0"/></linearGradient>`;
+  });
+  out += `</defs>`;
+  for (let i = 0; i <= 4; i++) {
+    const y = pad.t + (h * i) / 4;
+    out += `<line x1="${pad.l}" y1="${y}" x2="${width - pad.r}" y2="${y}" stroke="#eef3f9" stroke-width="1"/>`;
+    out += `<text x="${pad.l - 9}" y="${y + 3.5}" text-anchor="end" font-size="10" fill="#9bacc0">${(labelMax - ((labelMax - labelMin) * i) / 4).toFixed(prec)}</text>`;
+  }
+  labels.forEach((lb, i) => {
+    const step = Math.ceil(labels.length / 8);
+    if (i % step !== 0 && i !== labels.length - 1) return;
+    out += `<text x="${xAt(i)}" y="${height - 9}" text-anchor="middle" font-size="10" fill="#9bacc0">${lb}</text>`;
+  });
+  series.forEach((s, si) => {
+    const pts = s.data.map((v, i) => `${xAt(i)},${yAt(v, si)}`).join(' ');
+    if (s.area) {
+      out += `<polygon points="${pad.l},${pad.t + h} ${pts} ${width - pad.r},${pad.t + h}" fill="url(#lg${chartSeq}_${si})"/>`;
+    }
+    out += `<polyline points="${pts}" fill="none" stroke="${s.color}" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round"/>`;
+    s.data.forEach((v, i) => {
+      if (i === s.data.length - 1) {
+        out += `<circle cx="${xAt(i)}" cy="${yAt(v, si)}" r="4" fill="#fff" stroke="${s.color}" stroke-width="2.2"/>`;
+      }
+    });
+  });
+  if (unit) out += `<text x="${pad.l}" y="${pad.t - 4}" font-size="10" fill="#9bacc0">${unit}</text>`;
+  out += '</svg>';
+  chartSeq++;
+  return out;
+}
+function donutChart(data, centerLabel = '') {
+  const size = 168, r = 60, cx = size / 2, cy = size / 2, C = 2 * Math.PI * r;
+  const total = data.reduce((s, d) => s + d.value, 0) || 1;
+  let acc = 0;
+  let arcs = '';
+  data.forEach(d => {
+    const len = (d.value / total) * C;
+    arcs += `<circle cx="${cx}" cy="${cy}" r="${r}" fill="none" stroke="${d.color}" stroke-width="22"
+      stroke-dasharray="${len - 2} ${C - len + 2}" stroke-dashoffset="${-acc}" transform="rotate(-90 ${cx} ${cy})"/>`;
+    acc += len;
+  });
+  return `<svg width="${size}" height="${size}" viewBox="0 0 ${size} ${size}">
+    <circle cx="${cx}" cy="${cy}" r="${r}" fill="none" stroke="#f1f6fb" stroke-width="22"/>
+    ${arcs}
+    <text x="${cx}" y="${cy - 2}" text-anchor="middle" font-size="22" font-weight="700" fill="#102a45">${total}</text>
+    <text x="${cx}" y="${cy + 17}" text-anchor="middle" font-size="10" fill="#9bacc0">${centerLabel}</text>
+  </svg>`;
+}
+
+/* ---------------- 视频轮播 ---------------- */
+function renderVideo() {
+  const v = state.video;
+  const ids = v.selected.map(id => state.points.find(p => p.id === id)).filter(Boolean);
+  const grid = $('#videoGrid');
+  grid.className = 'vgrid split-' + v.split;
+  $('#splitSeg button').forEach(b => b.classList.toggle('active', +b.dataset.split === v.split));
+  if (!ids.length) {
+    grid.innerHTML = `<div class="vtile"><div class="empty-tile">暂无视频 · 请在右侧勾选点位</div></div>`;
+  } else {
+    const count = Math.min(v.split, ids.length);
+    let html = '';
+    for (let i = 0; i < v.split; i++) {
+      if (i < count) {
+        const p = ids[(v.offset + i) % ids.length];
+        html += `<div class="vtile" data-stream="${p.id}">${camHTML(p.name, { rain: p.status === 'alert', offline: p.status === 'offline' })}</div>`;
+      } else {
+        html += `<div class="vtile"><div class="empty-tile">暂无视频</div></div>`;
+      }
+    }
+    grid.innerHTML = html;
+  }
+  $('#videoPtz').style.display = v.split === 1 ? 'block' : 'none';
+  $('#pollHint').textContent = `已选 ${v.selected.length} 个点位 · ${v.auto ? '自动轮播中' : '手动模式'} · 预加载已开启`;
+  $('#videoPointList').innerHTML = state.points.slice(0, 12).map(p => `
+    <label class="pl-item"><input type="checkbox" value="${p.id}" ${v.selected.includes(p.id) ? 'checked' : ''}>
+      <span>${esc(p.name)}</span><em>${p.status === 'offline' ? '离线' : p.town}</em></label>`).join('');
+}
+$('#splitSeg').addEventListener('click', e => {
+  const b = e.target.closest('[data-split]');
+  if (!b) return;
+  state.video.split = +b.dataset.split;
+  state.video.offset = 0;
+  renderVideo();
+  if (state.video.auto) setAutoPoll(true);
+});
+$('#autoPoll').addEventListener('change', e => {
+  state.video.auto = e.target.checked;
+  setAutoPoll(state.video.auto);
+  renderVideo();
+  toast(state.video.auto ? `自动轮播已开启，每 ${state.video.interval} 秒切换` : '自动轮播已关闭', state.video.auto ? 'ok' : 'warn');
+});
+$('#pollInterval').addEventListener('change', e => {
+  state.video.interval = +e.target.value;
+  if (state.video.auto) setAutoPoll(true);
+});
+function setAutoPoll(on) {
+  clearInterval(state.video.timer);
+  state.video.timer = null;
+  if (on && state.view === 'video' && state.video.selected.length > state.video.split) {
+    state.video.timer = setInterval(() => {
+      state.video.offset = (state.video.offset + state.video.split) % state.video.selected.length;
+      renderVideo();
+    }, state.video.interval * 1000);
+  }
+}
+$('#videoGrid').addEventListener('click', e => {
+  const tile = e.target.closest('[data-stream]');
+  if (!tile) return;
+  const idx = state.video.selected.indexOf(tile.dataset.stream);
+  if (idx >= 0) state.video.offset = idx;
+  state.video.split = 1;
+  renderVideo();
+  toast('已放大为单屏播放，可使用云台控制', 'ok');
+});
+$('#videoPointList').addEventListener('change', e => {
+  const cb = e.target.closest('input[type=checkbox]');
+  if (!cb) return;
+  if (cb.checked) {
+    if (!state.video.selected.includes(cb.value)) state.video.selected.push(cb.value);
+  } else {
+    state.video.selected = state.video.selected.filter(x => x !== cb.value);
+    if (!state.video.selected.length) {
+      toast('至少保留一个轮播点位', 'warn');
+      cb.checked = true;
+      state.video.selected.push(cb.value);
+      return;
+    }
+  }
+  state.video.offset = 0;
+  renderVideo();
+  if (state.video.auto) setAutoPoll(true);
+});
+document.addEventListener('click', e => {
+  if (e.target.closest('[data-pl-all]')) {
+    state.video.selected = state.points.slice(0, 12).map(p => p.id);
+    state.video.offset = 0;
+    renderVideo();
+    toast('已全选轮播点位', 'ok');
+  }
+  if (e.target.closest('[data-pl-none]')) {
+    state.video.selected = [];
+    state.video.offset = 0;
+    state.video.auto = false;
+    $('#autoPoll').checked = false;
+    renderVideo();
+    toast('已清空轮播点位', 'warn');
+  }
+});
+
+/* ---------------- 预警列表 ---------------- */
+function renderWarnings() {
+  const fs = $('#fStatus').value, ft = $('#fType').value, q = $('#fSearch').value.trim();
+  const rows = state.warnings.filter(w =>
+    (fs === 'all' || w.status === fs) &&
+    (ft === 'all' || w.type === ft) &&
+    (!q || w.id.includes(q) || w.point.includes(q) || w.town.includes(q))
+  );
+  $('#warnCountLabel').textContent = `共 ${rows.length} 条预警工单`;
+  $('#warningRows').innerHTML = rows.length ? rows.map(w => {
+    const s = fmtStatus(w.status);
+    const actions = [];
+    if (w.status === 'pending') actions.push(`<button class="btn-link" data-judge="${w.id}">研判</button>`);
+    if (w.status === 'waiting') actions.push(`<button class="btn-link" data-urge="${w.id}">催办</button>`);
+    actions.push(`<button class="btn-link" data-wdetail="${w.id}">详情</button>`);
+    return `<tr class="${w.overdue ? 'row-overdue' : ''}" data-wrow="${w.id}">
+      <td class="link-id">${w.id}</td>
+      <td><span class="tnum">${w.time}</span></td>
+      <td><b style="font-weight:500">${esc(w.point)}</b><span class="cell-sub">${w.town}</span></td>
+      <td>${w.type}</td>
+      <td>${w.value}</td>
+      <td>${w.judge}</td>
+      <td><span class="cell-sub" style="margin:0">${w.notify}</span></td>
+      <td>${w.feedback}</td>
+      <td><span class="tag ${s.cls}">${s.label}</span>${w.overdue ? '<span class="tag tag-red" style="margin-left:4px">超时</span>' : ''}</td>
+      <td><div class="table-actions">${actions.join('')}</div></td>
+    </tr>`;
+  }).join('') : `<tr><td colspan="10" style="text-align:center;color:#9bacc0;padding:34px">暂无预警记录</td></tr>`;
+}
+$('#fStatus').addEventListener('change', renderWarnings);
+$('#fType').addEventListener('change', renderWarnings);
+$('#fSearch').addEventListener('input', renderWarnings);
+
+$('#warningRows').addEventListener('click', e => {
+  const judge = e.target.closest('[data-judge]');
+  if (judge) { openJudge(judge.dataset.judge); return; }
+  const urge = e.target.closest('[data-urge]');
+  if (urge) {
+    const w = state.warnings.find(x => x.id === urge.dataset.urge);
+    openModal({
+      title: '预警催办', sub: w.point + ' · ' + w.type,
+      body: `<div>该预警确认后 <b>${w.overdue ? '已超过 2 小时' : '尚未反馈'}</b>，将再次向点位负责人发送短信与 AI 语音呼叫。</div>
+        <div class="confirm-summary">
+          <div><span>负责人</span><b>${esc(w.point)} 点位负责人</b></div>
+          <div><span>通知方式</span><b>短信 + AI 机器人呼叫</b></div>
+          <div><span>发送记录</span><b>将追加至工单通知记录</b></div>
+        </div>`,
+      confirmText: '确认催办',
+      onConfirm: () => {
+        w.notify = '已催办 · 短信已送达';
+        w.overdue = false;
+        renderWarnings();
+        toast('催办已发送：短信 + AI 语音呼叫', 'ok');
+      }
+    });
+    return;
+  }
+  const detail = e.target.closest('[data-wdetail]');
+  if (detail) showWarningDetail(detail.dataset.wdetail);
+});
+function showWarningDetail(id) {
+  const w = state.warnings.find(x => x.id === id);
+  if (!w) return;
+  const steps = [
+    ['接收预警', w.time.slice(11), '厂家平台推送 · ' + w.device],
+    ['地图告警', w.time.slice(11), '点位闪烁 + 提示音 · 自动生成工单'],
+    ['人工研判', w.status === 'pending' ? '待处理' : '—', w.judge === '—' ? '等待值班人员研判' : '研判结论：' + w.judge],
+    ['通知下发', '—', w.notify],
+    ['现场核查', '—', w.feedback === '—' ? '等待负责人反馈' : '负责人反馈：' + w.feedback],
+    ['闭环归档', w.status === 'closed' || w.status === 'false' ? '已完成' : '—', w.status === 'closed' ? '处置完成，记录留存可查' : w.status === 'false' ? '误报完结' : '待管理人员确认']
+  ];
+  openModal({
+    title: '预警处置记录',
+    sub: `${w.id} · ${w.point} · ${w.type}`,
+    body: `<div class="detail-timeline">${steps.map(s => `
+      <div class="tl-item"><div class="tl-time">${s[1]}</div><div class="tl-dot"></div>
+        <div class="tl-text"><b>${s[0]}</b><small>${esc(s[2])}</small></div></div>`).join('')}</div>`,
+    confirmText: '关闭',
+    hideCancel: true
+  });
+}
+$('#exportWarnings').addEventListener('click', () => {
+  const rows = [['预警编号', '预警时间', '点位', '街镇', '预警类型', '预警值', '研判结果', '通知状态', '反馈状态', '当前状态']];
+  state.warnings.forEach(w => rows.push([w.id, w.time, w.point, w.town, w.type, w.value, w.judge, w.notify, w.feedback, fmtStatus(w.status).label]));
+  downloadCSV('示范区域预警工单_20261203.csv', rows);
+});
+
+/* ---------------- 研判 ---------------- */
+function openJudge(id) {
+  const w = state.warnings.find(x => x.id === id) || state.warnings.find(x => x.status === 'pending');
+  if (!w) { toast('当前没有待研判预警', 'warn'); return; }
+  if (w.status !== 'pending') {
+    toast('该预警已完成研判，仅可查看详情', 'warn');
+    showWarningDetail(w.id);
+    return;
+  }
+  state.currentWarningId = w.id;
+  const p = state.points.find(x => x.id === w.pointId) || state.points[0];
+  $('#judgeId').textContent = w.id;
+  $('#judgeTime').textContent = w.time + ':08';
+  $('#judgePoint').textContent = `${w.town} · ${w.point}`;
+  $('#judgeType').textContent = w.type;
+  $('#judgeValue').textContent = w.value;
+  $('#judgeDevice').textContent = w.device + ' · 厂家平台推送';
+  const raw = w.raw || {};
+  const json = JSON.stringify(raw, null, 2)
+    .replace(/</g, '&lt;')
+    .replace(/"([^"]+)":/g, '<span class="k">"$1"</span>:');
+  $('#judgeRaw').innerHTML = json;
+  $('#judgeRain').textContent = p.rain.toFixed(1);
+  $('#judgeRainSub').textContent = `1h 累计 ${p.rain1h.toFixed(1)}mm`;
+  $('#judgeLevel').textContent = p.type === '雨量站' ? '--' : p.level.toFixed(2);
+  $('#judgeLevelSub').textContent = p.type === '雨量站' ? '无水位设备' : `${p.level > p.limit ? '超阈值' : '阈值'} ${p.limit.toFixed(2)}m`;
+  $('#judgeUpdated').textContent = '数据更新 ' + p.updated;
+  $('#judgeCam').outerHTML = camHTML(p.name, { rain: p.status === 'alert', offline: p.status === 'offline' }).replace('<div class="cam ', '<div id="judgeCam" class="cam ');
+  $('#judgeNote').value = '';
+  $('#judgeCount').textContent = '0';
+  syncJudgeNote();
+  $('input[name=judgeResult]').forEach(r => r.checked = false);
+  $('#judgeStatusTag').textContent = '待研判';
+  $('#judgeStatusTag').className = 'tag tag-orange';
+  $('#judgeSub').textContent = '结合点位实时数据与视频画面进行人工比对，研判结果提交后不可修改';
+
+  const rnd = seedRand(p.id + 'judge');
+  const labels = Array.from({ length: 12 }, (_, i) => `${String((i * 2) % 24).padStart(2, '0')}:00`);
+  const data = Array.from({ length: 12 }, () => +(p.level + (rnd() - 0.5) * 0.5).toFixed(2));
+  $('#judgeTrend').innerHTML = lineChart({
+    labels, series: [{ name: '水位', color: '#e8890f', data, area: true }], height: 168, minZero: false
+  });
+  showView('judge');
+}
+function startJudgeCountdown() {
+  stopJudgeCountdown();
+  let sec = 4 * 60 + 32;
+  const upd = () => {
+    const m = String(Math.floor(sec / 60)).padStart(2, '0');
+    const s = String(sec % 60).padStart(2, '0');
+    const el = $('#judgeCountdown');
+    el.textContent = `研判倒计时 ${m}:${s}`;
+    el.className = sec < 60 ? 'tag tag-red' : 'tag tag-orange';
+    sec = Math.max(0, sec - 1);
+  };
+  upd();
+  state.judgeTimer = setInterval(upd, 1000);
+}
+function stopJudgeCountdown() {
+  if (state.judgeTimer) clearInterval(state.judgeTimer);
+  state.judgeTimer = null;
+}
+$('#judgeNote').addEventListener('input', e => {
+  $('#judgeCount').textContent = e.target.value.length;
+});
+function syncJudgeNote() {
+  const chosen = $('input[name=judgeResult]:checked');
+  const isFalse = chosen && chosen.value === 'false';
+  $('#judgeNoteWrap').style.display = isFalse ? 'none' : '';
+  $('#judgeNoteHint').style.display = isFalse ? 'block' : 'none';
+}
+$('input[name=judgeResult]').forEach(r => r.addEventListener('change', syncJudgeNote));
+$('#judgeSubmitBtn').addEventListener('click', () => {
+  const w = state.warnings.find(x => x.id === state.currentWarningId);
+  if (!w) return;
+  const chosen = $('input[name=judgeResult]:checked');
+  const note = $('#judgeNote').value.trim();
+  if (!chosen) { toast('请选择研判结论', 'warn'); return; }
+  const isReal = chosen.value === 'true';
+  if (isReal && note.length < 5) { toast('预警真实时请填写至少 5 个字的研判意见', 'warn'); return; }
+  openModal({
+    title: '确认提交研判结论',
+    sub: '提交后研判记录不可修改，请确认信息无误',
+    body: `<div class="confirm-summary">
+      <div><span>预警编号</span><b>${w.id}</b></div>
+      <div><span>预警点位</span><b>${esc(w.town)} · ${esc(w.point)}</b></div>
+      <div><span>研判结论</span><b style="color:${isReal ? '#e5384a' : '#1667d9'}">${isReal ? '预警真实' : '预警不真实（误报）'}</b></div>
+      <div><span>后续动作</span><b>${isReal ? '短信 + AI语音呼叫通知负责人' : '直接完结该条预警'}</b></div>
+      ${isReal
+        ? `<div><span>研判意见</span><b style="max-width:250px;text-align:right">${esc(note)}</b></div>`
+        : '<div><span>研判意见</span><b>无需填写</b></div>'}
+    </div><div style="margin-top:10px;font-size:12px;color:#7b90a7">${isReal ? '通知将发送至点位负责人，并全程回写发送结果。' : '该工单状态将置为「误报完结」。'}</div>`,
+    confirmText: '确认提交',
+    onConfirm: async () => {
+      if (API.enabled) {
+        try {
+          await apiCall(`/api/v1/warnings/${encodeURIComponent(w.id)}/judge`, {
+            method: 'POST',
+            body: JSON.stringify({ result: isReal ? 'real' : 'false', note: isReal ? note : null })
+          });
+          await refreshFromApi();
+          toast(isReal ? '研判已提交 · 短信与 AI 呼叫已下发' : '研判已提交 · 该预警已误报完结', isReal ? 'ok' : 'warn');
+          showView('warnings');
+        } catch (err) {
+          toast('研判提交失败：' + err.message, 'error');
+        }
+        return;
+      }
+      if (isReal) {
+        w.status = 'waiting'; w.judge = '真实'; w.notify = '短信已送达 · AI呼叫中'; w.feedback = '—';
+      } else {
+        w.status = 'false'; w.judge = '误报'; w.notify = '未发送'; w.feedback = '—';
+        const p = state.points.find(x => x.id === w.pointId);
+        if (p) p.status = 'normal';
+      }
+      renderWarnings(); refreshCounts(); renderFeed(); renderMarkers();
+      toast(isReal ? '研判已提交 · 短信与 AI 呼叫已下发' : '研判已提交 · 该预警已误报完结', isReal ? 'ok' : 'warn');
+      showView('warnings');
+    }
+  });
+});
+
+/* ---------------- 点位管理 ---------------- */
+function renderPointTable() {
+  const q = $('#pointSearch').value.trim();
+  const town = $('#pointTown').value;
+  const st = $('#pointStatus').value;
+  const rows = state.points.filter(p =>
+    (!q || p.name.includes(q) || p.id.toLowerCase().includes(q.toLowerCase())) &&
+    (town === 'all' || p.town === town) &&
+    (st === 'all' || p.status === st)
+  );
+  $('#pointCount').textContent = `演示点位列表`;
+  $('#pointRows').innerHTML = rows.length ? rows.map(p => {
+    const s = POINT_STATUS[p.status];
+    return `<tr>
+      <td class="link-id">${p.id}</td>
+      <td><b style="font-weight:500">${esc(p.name)}</b></td>
+      <td>${p.town}</td>
+      <td>${p.type}</td>
+      <td>${esc(p.owner)}</td>
+      <td>${p.phone}</td>
+      <td>${esc(p.team)}</td>
+      <td>${p.devices.split(' · ').length} 台</td>
+      <td><span class="tag ${s.cls}">${s.label}</span></td>
+      <td><div class="table-actions">
+        <button class="btn-link" data-pt-edit="${p.id}">编辑</button>
+        <button class="btn-link" data-pt-off="${p.id}">${p.status === 'offline' ? '启用' : '停用'}</button>
+        <button class="btn-link danger" data-pt-del="${p.id}">删除</button>
+      </div></td>
+    </tr>`;
+  }).join('') : `<tr><td colspan="10" style="text-align:center;color:#9bacc0;padding:34px">暂无点位数</td></tr>`;
+}
+['#pointSearch', '#pointTown', '#pointStatus'].forEach(sel => {
+  $(sel).addEventListener('input', renderPointTable);
+  $(sel).addEventListener('change', renderPointTable);
+});
+$('#pointRows').addEventListener('click', e => {
+  const edit = e.target.closest('[data-pt-edit]');
+  if (edit) { openDrawer(edit.dataset.ptEdit); return; }
+  const off = e.target.closest('[data-pt-off]');
+  if (off) {
+    const p = state.points.find(x => x.id === off.dataset.ptOff);
+    if (!p) return;
+    p.status = p.status === 'offline' ? 'normal' : 'offline';
+    renderPointTable(); renderMarkers(); refreshCounts(); renderFeed();
+    toast(`${p.name} 已${p.status === 'offline' ? '停用，地图隐藏该点位' : '恢复启用'}`, p.status === 'offline' ? 'warn' : 'ok');
+    return;
+  }
+  const del = e.target.closest('[data-pt-del]');
+  if (del) {
+    const p = state.points.find(x => x.id === del.dataset.ptDel);
+    const active = state.warnings.some(w => w.pointId === p.id && (w.status === 'pending' || w.status === 'waiting'));
+    if (active) { toast('该点位存在进行中的预警工单，禁止删除', 'error'); return; }
+    openModal({
+      title: '删除点位', sub: p.name + ' · ' + p.id,
+      body: '<div>删除后该点位的设备关联、负责人绑定与历史数据入口将一并移除，且不可恢复。</div>',
+      confirmText: '确认删除',
+      onConfirm: () => {
+        state.points = state.points.filter(x => x.id !== p.id);
+        if (state.selectedPoint === p.id) state.selectedPoint = state.points[0].id;
+        renderPointTable(); renderMarkers(); selectPoint(state.selectedPoint, { popup: false });
+        toast('点位已删除', 'warn');
+      }
+    });
+  }
+});
+
+function openDrawer(id = null) {
+  state.drawerPointId = id;
+  const p = id ? state.points.find(x => x.id === id) : null;
+  $('#drawerTitle').textContent = p ? '编辑点位 · ' + p.name : '新增点位';
+  $('#pfName').value = p ? p.name : '';
+  $('#pfCode').value = p ? p.id : '';
+  $('#pfType').value = p ? p.type : '水库';
+  $('#pfTown').value = p ? p.town : '片区一';
+  $('#pfLng').value = '100.' + Math.floor(Math.random() * 900 + 100);
+  $('#pfLat').value = '30.' + Math.floor(Math.random() * 900 + 100);
+  $('#pfOwner').value = p ? p.owner : '';
+  $('#pfPhone').value = p ? p.phone : '';
+  $('#pfTeam').value = p ? p.team : '片区一防汛巡护队';
+  $('#pfRainLimit').value = '50';
+  $('#pfLevelLimit').value = p ? p.limit.toFixed(2) : '42.00';
+  $('#drawerOverlay').classList.add('open');
+  $('#pointDrawer').classList.add('open');
+}
+function closeDrawer() {
+  $('#drawerOverlay').classList.remove('open');
+  $('#pointDrawer').classList.remove('open');
+}
+$('#addPointBtn').addEventListener('click', () => openDrawer());
+$('#drawerClose').addEventListener('click', closeDrawer);
+$('#drawerCancel').addEventListener('click', closeDrawer);
+$('#drawerOverlay').addEventListener('click', closeDrawer);
+$('#mapPick').addEventListener('click', function (e) {
+  const r = this.getBoundingClientRect();
+  const pin = this.querySelector('.pin');
+  pin.style.left = clamp((e.clientX - r.left) / r.width * 100, 4, 94) + '%';
+  pin.style.top = clamp((e.clientY - r.top) / r.height * 100, 8, 88) + '%';
+  toast('已选取点位位置（演示）', 'ok');
+});
+$('#drawerSave').addEventListener('click', () => {
+  const name = $('#pfName').value.trim();
+  const code = $('#pfCode').value.trim();
+  if (!name) { toast('请填写点位名称', 'warn'); return; }
+  if (!code) { toast('请填写点位编号', 'warn'); return; }
+  const dup = state.points.some(p => p.id === code && p.id !== state.drawerPointId);
+  if (dup) { toast('点位编号已存在，请重新填写', 'error'); return; }
+  const levelLimit = parseFloat($('#pfLevelLimit').value) || 42;
+  const isEdit = !!state.drawerPointId;
+  if (isEdit) {
+    const p = state.points.find(x => x.id === state.drawerPointId);
+    p.name = name; p.id = code; p.type = $('#pfType').value; p.town = $('#pfTown').value;
+    p.owner = $('#pfOwner').value || '待指定'; p.phone = $('#pfPhone').value || '—';
+    p.team = $('#pfTeam').value; p.limit = levelLimit;
+  } else {
+    state.points.push({
+      id: code, code, name, town: $('#pfTown').value, type: $('#pfType').value,
+      x: 330 + Math.random() * 380, y: 220 + Math.random() * 260, status: 'normal',
+      rain: 6.4, rain1h: 3.8, rain24: 22.6, level: levelLimit - 1.8, limit: levelLimit, pressure: 280,
+      owner: $('#pfOwner').value || '待指定', phone: $('#pfPhone').value || '—', team: $('#pfTeam').value,
+      devices: '雨量计 · 水位计 · 球机', updated: nowHMS()
+    });
+  }
+  closeDrawer();
+  renderPointTable(); renderMarkers(); refreshCounts();
+  toast(isEdit ? '点位信息已更新' : '点位新增成功，已同步至 GIS 地图', 'ok');
+});
+$('#importPoints').addEventListener('click', () => {
+  downloadCSV('点位批量导入模板.csv', [
+    ['点位编号', '点位名称', '类型', '所属街镇', '经度', '纬度', '负责人', '联系电话', '管理队伍', '雨量阈值', '水位阈值'],
+    ['P031', '示例水库', '水库', '片区一', '100.0000', '30.0000', '人员示例', '138****0000', '片区一防汛巡护队', '50', '42.00']
+  ]);
+  toast('导入模板已下载，填写后上传即可校验导入', 'ok');
+});
+
+/* ---------------- 人员队伍 ---------------- */
+function renderTeams() {
+  $('#teamList').innerHTML = TEAMS.map(t => `
+    <div class="team-item ${t.id === state.teamId ? 'active' : ''}" data-team="${t.id}">
+      <h4>${esc(t.name)} <span class="cnt">${t.count} 人</span></h4>
+      <p>${esc(t.unit)}</p>
+      <div class="team-meta"><span>负责人 ${esc(t.leader)}</span><span>关联 ${t.points} 个点位</span></div>
+    </div>`).join('');
+  renderPersons();
+}
+$('#teamList').addEventListener('click', e => {
+  const item = e.target.closest('[data-team]');
+  if (!item) return;
+  state.teamId = item.dataset.team;
+  renderTeams();
+});
+function renderPersons() {
+  const team = TEAMS.find(t => t.id === state.teamId);
+  const rows = PERSONS.filter(p => p.team === team.name);
+  $('#personPanelTitle').textContent = team.name + ' · 人员列表';
+  $('#personCount').textContent = `演示人员名单`;
+  $('#personRows').innerHTML = rows.length ? rows.map((p, i) => `
+    <tr>
+      <td><div style="display:flex;align-items:center;gap:8px"><span class="avatar" style="width:26px;height:26px;font-size:11px">${esc(p.name[0])}</span>${esc(p.name)}</div></td>
+      <td>${p.role}</td><td>${p.phone}</td>
+      <td>${esc(p.points)}</td>
+      <td>${esc(p.team)}</td>
+      <td><span class="tag ${p.status === '正常' ? 'tag-green' : 'tag-gray'}">${p.status}</span></td>
+      <td><div class="table-actions">
+        <button class="btn-link" data-person-edit="${i}">编辑</button>
+        <button class="btn-link ${p.status === '正常' ? 'danger' : ''}" data-person-toggle="${i}">${p.status === '正常' ? '停用' : '启用'}</button>
+      </div></td>
+    </tr>`).join('') : `<tr><td colspan="7" style="text-align:center;color:#9bacc0;padding:30px">该队伍暂无人员</td></tr>`;
+}
+$('#personRows').addEventListener('click', e => {
+  const edit = e.target.closest('[data-person-edit]');
+  if (edit) { toast('演示环境：人员信息编辑表单已省略', 'warn'); return; }
+  const tog = e.target.closest('[data-person-toggle]');
+  if (tog) {
+    const team = TEAMS.find(t => t.id === state.teamId);
+    const rows = PERSONS.filter(p => p.team === team.name);
+    const p = rows[+tog.dataset.personToggle];
+    p.status = p.status === '正常' ? '停用' : '正常';
+    renderPersons();
+    toast(`${p.name} 账号已${p.status === '正常' ? '启用' : '停用，不再接收预警通知'}`, p.status === '正常' ? 'ok' : 'warn');
+  }
+});
+$('#addPersonBtn').addEventListener('click', () => {
+  const team = TEAMS.find(t => t.id === state.teamId);
+  openModal({
+    title: '新增人员',
+    sub: '人员将与所选队伍绑定，并作为预警通知对象',
+    body: `<div class="form-grid">
+      <div class="form-field"><label>姓名<i>*</i></label><input class="input" id="npName" placeholder="请输入姓名"></div>
+      <div class="form-field"><label>手机号<i>*</i></label><input class="input" id="npPhone" placeholder="11 位手机号"></div>
+      <div class="form-field wide"><label>所属队伍</label><select class="select" id="npTeam">
+        ${TEAMS.map(t => `<option ${t.id === team.id ? 'selected' : ''}>${t.name}</option>`).join('')}
+      </select></div>
+    </div>`,
+    confirmText: '保存',
+    onConfirm: () => {
+      const name = ($('#npName')?.value || '').trim();
+      const phone = ($('#npPhone')?.value || '').trim();
+      if (!name) { toast('请填写姓名', 'warn'); return; }
+      if (!/^1\d{10}$/.test(phone)) { toast('手机号格式不正确', 'warn'); return; }
+      PERSONS.push({
+        name, role: '点位负责人', phone: phone.replace(/(\d{3})\d{4}(\d{4})/, '$1****$2'),
+        points: '待绑定', team: $('#npTeam').value, status: '正常'
+      });
+      state.teamId = (TEAMS.find(t => t.name === $('#npTeam')?.value) || TEAMS[0]).id;
+      renderTeams();
+      toast('人员新增成功，预警通知实时生效', 'ok');
+    }
+  });
+});
+$('#addTeamBtn').addEventListener('click', () => {
+  openModal({
+    title: '新增管理队伍', sub: '队伍用于现场核查与应急处置',
+    body: `<div class="form-grid">
+      <div class="form-field wide"><label>队伍名称<i>*</i></label><input class="input" id="ntName" placeholder="如：片区一防汛巡护队"></div>
+      <div class="form-field"><label>所属单位</label><input class="input" id="ntUnit" placeholder="所属街镇 / 单位"></div>
+      <div class="form-field"><label>负责人</label><input class="input" id="ntLeader" placeholder="姓名"></div>
+    </div>`,
+    confirmText: '创建队伍',
+    onConfirm: () => {
+      const name = ($('#ntName')?.value || '').trim();
+      if (!name) { toast('请填写队伍名称', 'warn'); return; }
+      TEAMS.push({ id: 'T' + (TEAMS.length + 1), name, unit: $('#ntUnit').value || '待填写', leader: $('#ntLeader').value || '待指定', count: 0, points: 0 });
+      renderTeams();
+      toast('队伍创建成功', 'ok');
+    }
+  });
+});
+
+/* ---------------- 统计分析 ---------------- */
+const STATS = {
+  warning: {
+    kpis: [
+      { label: '预警总数', value: '186', unit: '条', foot: '较上期 +12.4%' },
+      { label: '真实预警', value: '143', unit: '条', foot: '占比 76.9%' },
+      { label: '误报预警', value: '43', unit: '条', foot: '误报率 23.1%', cls: 'warn' },
+      { label: '预警闭环率', value: '92.6', unit: '%', foot: '目标 ≥ 95%', cls: 'ok' },
+      { label: '平均研判响应', value: '3.2', unit: '分钟', foot: '目标 ≤ 5 分钟' },
+      { label: '平均现场反馈', value: '48', unit: '分钟', foot: '较上期 -6 分钟', cls: 'ok' },
+      { label: '短信发送成功率', value: '99.4', unit: '%', foot: '发送 1352 条' },
+      { label: 'AI 呼叫接通率', value: '87.6', unit: '%', foot: '呼叫 864 次' }
+    ],
+    line: {
+      title: '预警趋势（近 7 天）',
+      labels: ['11-27', '11-28', '11-29', '11-30', '12-01', '12-02', '12-03'],
+      series: [
+        { name: '预警总数', color: '#2b8bf0', data: [21, 26, 24, 31, 28, 36, 20], area: true },
+        { name: '真实预警', color: '#22c8dc', data: [16, 21, 18, 24, 22, 28, 14] }
+      ]
+    },
+    donut: { title: '预警类型占比', data: [{ name: '水位超限', value: 96, color: '#2b8bf0' }, { name: '雨量超限', value: 64, color: '#22c8dc' }, { name: '设备离线', value: 26, color: '#f0a75a' }], center: '预警总数' },
+    bars: { title: '点位预警频次 TOP 8', data: [{ name: '监测点 A-02', v: 14 }, { name: '监测点 A-01', v: 12 }, { name: '监测点 A-20', v: 11 }, { name: '监测点 A-06', v: 10 }, { name: '监测点 A-04', v: 9 }, { name: '监测点 A-17', v: 8 }, { name: '监测点 A-09', v: 7 }, { name: '监测点 A-10', v: 6 }] },
+    table: [
+      { name: '预警研判及时率', value: '96.8%', target: '≥ 95%', status: '达标' },
+      { name: '预警误报率', value: '23.1%', target: '≤ 20%', status: '待改善' },
+      { name: '现场反馈率', value: '95.4%', target: '≥ 95%', status: '达标' },
+      { name: '预警闭环率', value: '92.6%', target: '≥ 95%', status: '待提升' },
+      { name: '设备在线率', value: '98.4%', target: '≥ 98%', status: '达标' },
+      { name: '数据上报及时率', value: '99.2%', target: '≥ 99%', status: '达标' }
+    ]
+  },
+  monitor: {
+    kpis: [
+      { label: '累计降雨量', value: '286.4', unit: 'mm', foot: '辖区平均 · 近 7 天' },
+      { label: '最大 1h 雨强', value: '68.4', unit: 'mm/h', foot: '监测点 A-02 · 12-03 08:40', cls: 'danger' },
+      { label: '平均水位', value: '3.42', unit: 'm', foot: '河道站点均值' },
+      { label: '超阈值点次', value: '12', unit: '次', foot: '涉及 6 个点位', cls: 'warn' },
+      { label: '数据上报总量', value: '128.6', unit: '万条', foot: '雨量 / 水位 / 状态' },
+      { label: '数据完整率', value: '99.7', unit: '%', foot: '缺失自动补传' },
+      { label: '视频在线路数', value: '30', unit: '路', foot: '共接入 30 路' },
+      { label: '平均上报延迟', value: '8', unit: '秒', foot: '目标 ≤ 60 秒', cls: 'ok' }
+    ],
+    line: {
+      title: '降雨与水位趋势（近 7 天）',
+      labels: ['11-27', '11-28', '11-29', '11-30', '12-01', '12-02', '12-03'],
+      series: [
+        { name: '日降雨量(mm)', color: '#22c8dc', data: [12, 8, 21, 36, 18, 42, 26], area: true },
+        { name: '平均水位(m)', color: '#2b8bf0', data: [3.1, 3.0, 3.4, 3.8, 3.5, 4.1, 3.9] }
+      ]
+    },
+    donut: { title: '数据构成', data: [{ name: '雨量数据', value: 52, color: '#22c8dc' }, { name: '水位数据', value: 33, color: '#2b8bf0' }, { name: '设备状态', value: 15, color: '#f0a75a' }], center: '数据占比' },
+    bars: { title: '累计雨量 TOP 8', data: [{ name: '监测点 A-02', v: 92.6 }, { name: '监测点 A-01', v: 66.8 }, { name: '监测点 A-09', v: 52.4 }, { name: '监测点 A-06', v: 48.8 }, { name: '监测点 A-16', v: 44.6 }, { name: '监测点 A-03', v: 41.2 }, { name: '监测点 A-17', v: 40.2 }, { name: '监测点 A-25', v: 39.4 }], unit: 'mm' },
+    table: [
+      { name: '监测数据上报及时率', value: '99.2%', target: '≥ 99%', status: '达标' },
+      { name: '数据完整率', value: '99.7%', target: '≥ 99%', status: '达标' },
+      { name: '视频加载时长', value: '2.1s', target: '≤ 3s', status: '达标' },
+      { name: '雨量计在线率', value: '98.6%', target: '≥ 98%', status: '达标' },
+      { name: '水位计在线率', value: '98.1%', target: '≥ 98%', status: '达标' },
+      { name: '数据断连次数', value: '3 次', target: '≤ 5 次', status: '达标' }
+    ]
+  },
+  notify: {
+    kpis: [
+      { label: '短信发送量', value: '1352', unit: '条', foot: '成功率 99.4%' },
+      { label: 'AI 呼叫量', value: '864', unit: '次', foot: '接通率 87.6%' },
+      { label: '订阅消息推送量', value: '1120', unit: '条', foot: '送达率 99.1%' },
+      { label: '平均触达时长', value: '8', unit: '秒', foot: '短信 + 呼叫并行' },
+      { label: '通知失败数', value: '8', unit: '条', foot: '均已人工重发', cls: 'warn' },
+      { label: '催办次数', value: '32', unit: '次', foot: '超时工单自动提醒' },
+      { label: '通知覆盖人数', value: '96', unit: '人', foot: '点位负责人 + 队伍' },
+      { label: '通知成功率', value: '99.4', unit: '%', foot: '目标 ≥ 99%', cls: 'ok' }
+    ],
+    line: {
+      title: '通知发送趋势（近 7 天）',
+      labels: ['11-27', '11-28', '11-29', '11-30', '12-01', '12-02', '12-03'],
+      series: [
+        { name: '短信', color: '#2b8bf0', data: [168, 186, 172, 214, 196, 232, 184], area: true },
+        { name: 'AI 呼叫', color: '#22c8dc', data: [102, 118, 110, 138, 126, 148, 122] }
+      ]
+    },
+    donut: { title: '通知渠道占比', data: [{ name: '短信', value: 1352, color: '#2b8bf0' }, { name: 'AI 语音', value: 864, color: '#22c8dc' }, { name: '微信订阅消息', value: 1120, color: '#f0a75a' }], center: '通知总量' },
+    bars: { title: '通知渠道成功率', data: [{ name: '短信网关', v: 99.4 }, { name: 'AI 外呼', v: 98.8 }, { name: '订阅消息', v: 99.1 }, { name: '重发通道', v: 100 }], unit: '%' },
+    table: [
+      { name: '短信发送成功率', value: '99.4%', target: '≥ 99%', status: '达标' },
+      { name: 'AI 呼叫接通率', value: '87.6%', target: '≥ 85%', status: '达标' },
+      { name: '通知平均触达', value: '8s', target: '≤ 30s', status: '达标' },
+      { name: '失败自动重发率', value: '100%', target: '100%', status: '达标' },
+      { name: '通知记录完整率', value: '100%', target: '100%', status: '达标' }
+    ]
+  },
+  device: {
+    kpis: [
+      { label: '设备总数', value: '80', unit: '台', foot: '雨量计 / 水位计 / 摄像头' },
+      { label: '在线设备', value: '78', unit: '台', foot: '在线率 97.5%', cls: 'ok' },
+      { label: '离线设备', value: '4', unit: '台', foot: '监测点 A-20、监测点 A-26等', cls: 'danger' },
+      { label: '设备在线率', value: '98.4', unit: '%', foot: '目标 ≥ 98%', cls: 'ok' },
+      { label: '平均离线时长', value: '26', unit: '分钟', foot: '自动生成离线工单' },
+      { label: '故障工单', value: '3', unit: '单', foot: '处理中 1 单' },
+      { label: '视频在线', value: '30', unit: '路', foot: '共 30 路' },
+      { label: '数据中断次数', value: '0', unit: '次', foot: '链路稳定', cls: 'ok' }
+    ],
+    line: {
+      title: '设备在线率趋势（近 7 天）',
+      labels: ['11-27', '11-28', '11-29', '11-30', '12-01', '12-02', '12-03'],
+      series: [
+        { name: '在线率(%)', color: '#2b8bf0', data: [98.8, 98.6, 99.0, 98.2, 98.5, 98.1, 98.4], area: true }
+      ]
+    },
+    donut: { title: '设备类型分布', data: [{ name: '雨量计', value: 25, color: '#22c8dc' }, { name: '水位计', value: 25, color: '#2b8bf0' }, { name: '摄像头', value: 30, color: '#f0a75a' }], center: '设备总数' },
+    bars: { title: '离线时长 TOP（分钟）', data: [{ name: '监测点 A-26', v: 46 }, { name: '监测点 A-20', v: 33 }, { name: '监测点 A-12', v: 12 }, { name: '监测点 A-22', v: 8 }], unit: 'min' },
+    table: [
+      { name: '设备在线率', value: '98.4%', target: '≥ 98%', status: '达标' },
+      { name: '数据上报及时率', value: '99.2%', target: '≥ 99%', status: '达标' },
+      { name: '离线告警平均处理', value: '26min', target: '≤ 60min', status: '达标' },
+      { name: '设备故障重复率', value: '4.1%', target: '≤ 5%', status: '达标' },
+      { name: '视频可用率', value: '97.4%', target: '≥ 98%', status: '待提升' }
+    ]
+  }
+};
+$('#statTabs').addEventListener('click', e => {
+  const b = e.target.closest('[data-tab]');
+  if (!b) return;
+  $('#statTabs button').forEach(x => x.classList.remove('active'));
+  b.classList.add('active');
+  state.statsTab = b.dataset.tab;
+  renderStats();
+});
+$('#statRange').addEventListener('click', e => {
+  const b = e.target.closest('[data-range]');
+  if (!b) return;
+  $('#statRange button').forEach(x => x.classList.remove('active'));
+  b.classList.add('active');
+  renderStats();
+  toast('统计范围已切换为「' + b.textContent + '」', 'ok');
+});
+function renderStats() {
+  const cfg = STATS[state.statsTab];
+  $('#statKpis').innerHTML = cfg.kpis.map(k => `
+    <div class="kpi">
+      <div class="kpi-label">${k.label}</div>
+      <div class="kpi-value ${k.cls || ''}">${k.value}<small>${k.unit}</small></div>
+      <div class="kpi-foot">${k.foot}</div>
+    </div>`).join('');
+  $('#statLineTitle').textContent = cfg.line.title;
+  $('#statLineLegend').innerHTML = cfg.line.series.map(s => `<span><i style="background:${s.color}"></i>${s.name}</span>`).join('');
+  $('#statLine').innerHTML = lineChart({ labels: cfg.line.labels, series: cfg.line.series, height: 252 });
+  $('#statDonutTitle').textContent = cfg.donut.title;
+  $('#statDonut').innerHTML = donutChart(cfg.donut.data, cfg.donut.center);
+  const total = cfg.donut.data.reduce((s, d) => s + d.value, 0);
+  $('#statDonutLegend').innerHTML = cfg.donut.data.map(d => `
+    <div class="dl-row"><span class="dl-name"><i style="background:${d.color}"></i>${d.name}</span>
+      <b>${d.value}<span style="color:#9bacc0;font-weight:400;font-size:10.5px"> · ${((d.value / total) * 100).toFixed(1)}%</span></b></div>`).join('');
+  $('#statBarsTitle').textContent = cfg.bars.title;
+  const max = Math.max(...cfg.bars.data.map(d => d.v));
+  $('#statBars').innerHTML = cfg.bars.data.map(d => `
+    <div class="bar-row"><span>${d.name}</span>
+      <span class="bar-track"><span class="bar-fill" style="width:${(d.v / max) * 100}%"></span></span>
+      <b>${d.v}</b></div>`).join('');
+  $('#statTable').innerHTML = cfg.table.map(r => `
+    <tr><td>${r.name}</td><td class="num">${r.value}</td><td class="num">${r.target}</td>
+      <td><span class="tag ${r.status === '达标' ? 'tag-green' : r.status === '待改善' ? 'tag-orange' : 'tag-yellow'}">${r.status}</span></td></tr>`).join('');
+}
+$('#statExport').addEventListener('click', () => {
+  const cfg = STATS[state.statsTab];
+  const rows = [['指标', '本期值', '目标', '状态']];
+  cfg.table.forEach(r => rows.push([r.name, r.value, r.target, r.status]));
+  downloadCSV('示范区域统计报表_' + state.statsTab + '.csv', rows);
+  toast('报表已生成并开始下载', 'ok');
+});
+
+/* ---------------- 微信小程序端 ---------------- */
+function renderMobile() {
+  const msgs = [
+    { point: '监测点 A-01', type: '水位超限', time: '09:12', status: 'pending', sub: '当前水位 42.80m，超阈值 0.80m', unread: true },
+    { point: '监测点 A-09', type: '雨量超限', time: '09:04', status: 'pending', sub: '当前雨量 56.8mm/h，请核查山塘水位', unread: true },
+    { point: '监测点 A-01', type: '水位超限', time: '昨天 22:41', status: 'waiting', sub: '已确认真实，等待现场核查反馈', unread: false },
+    { point: '监测点 A-06', type: '设备离线', time: '昨天 16:20', status: 'fed', sub: '您已提交反馈：无险情', unread: false }
+  ];
+  $('#mobileMsgs').innerHTML = msgs.map(m => {
+    const s = fmtStatus(m.status);
+    return `<div class="p-msg ${m.unread ? 'unread' : ''}" data-pmsg="${m.point}">
+      <div class="pm-top"><h4>${m.unread ? '<i class="p-redot"></i>' : ''}${m.point}</h4><span class="pm-time">${m.time}</span></div>
+      <p>${m.type} · ${m.sub}</p>
+      <div class="pm-foot"><span class="tag ${s.cls}">${s.label}</span><span>查看详情 ›</span></div>
+    </div>`;
+  }).join('');
+
+  const pts = ['P001', 'P009', 'P006', 'P004'].map(id => state.points.find(p => p.id === id)).filter(Boolean);
+  $('#mobilePoints').innerHTML = pts.map(p => {
+    const s = POINT_STATUS[p.status];
+    return `<div class="p-point-card">
+      <h4>${p.name}<span class="tag ${s.cls}" style="height:19px;font-size:10px">${s.label}</span></h4>
+      <div class="meta">
+        <span>雨量 <b>${p.status === 'offline' ? '--' : p.rain.toFixed(1)}<i>mm/h</i></b></span>
+        <span>水位 <b>${p.type === '雨量站' || p.status === 'offline' ? '--' : p.level.toFixed(2)}<i>m</i></b></span>
+        <span>${p.type}</span>
+      </div>
+    </div>`;
+  }).join('');
+}
+$('#mobileMsgs').addEventListener('click', e => {
+  const item = e.target.closest('[data-pmsg]');
+  if (!item) return;
+  $('#detailPhone').scrollIntoView({ behavior: 'smooth', block: 'center' });
+  toast('已打开 ' + item.dataset.pmsg + ' 预警详情（小程序端）', 'ok');
+});
+$('#mobileLogin').addEventListener('click', () => {
+  toast('微信登录成功，已进入预警消息页', 'ok');
+  $('#msgPhone').scrollIntoView({ behavior: 'smooth', block: 'center' });
+});
+$('#mobileAltLogin').addEventListener('click', () => toast('演示环境：验证码登录入口已省略', 'warn'));
+$('#wxSubManage').addEventListener('click', () => toast('订阅消息设置（演示）：已开启预警通知订阅', 'ok'));
+$('#pOpts').addEventListener('click', e => {
+  const b = e.target.closest('.p-opt');
+  if (!b) return;
+  $('#pOpts .p-opt').forEach(x => x.classList.remove('active'));
+  b.classList.add('active');
+});
+$('#addPhoto').addEventListener('click', () => {
+  if (state.mobilePhotoCount >= 3) { toast('演示最多上传 3 张照片', 'warn'); return; }
+  state.mobilePhotoCount++;
+  const el = document.createElement('div');
+  el.className = 'p-photo filled';
+  el.textContent = '现场照片 ' + state.mobilePhotoCount;
+  $('#pPhotos').insertBefore(el, $('#addPhoto'));
+});
+$('#pSubmit').addEventListener('click', () => {
+  if (state.mobileSubmitted) { toast('该预警已反馈', 'warn'); return; }
+  const note = $('#pNote').value.trim();
+  if (note.length < 4) { toast('请填写现场情况描述', 'warn'); return; }
+  const opt = $('#pOpts .p-opt.active')?.dataset.opt || '险情属实';
+  openModal({
+    title: '确认提交现场反馈',
+    sub: '提交后平台将实时更新该预警工单状态',
+    body: `<div class="confirm-summary">
+      <div><span>预警点位</span><b>监测点 A-01</b></div>
+      <div><span>核查结论</span><b>${esc(opt)}</b></div>
+      <div><span>现场描述</span><b style="max-width:240px;text-align:right">${esc(note)}</b></div>
+      <div><span>现场照片</span><b>${state.mobilePhotoCount} 张</b></div>
+    </div>`,
+    confirmText: '确认提交',
+    onConfirm: () => {
+      state.mobileSubmitted = true;
+      $('#feedbackCard').style.display = 'none';
+      $('#pSuccess').classList.add('show');
+      const w = state.warnings.find(x => x.id === 'YJ202612030012');
+      if (w) {
+        w.status = 'fed'; w.feedback = opt;
+        renderWarnings(); refreshCounts(); renderFeed();
+      }
+      toast('现场反馈已提交，平台工单状态已更新为「已反馈」', 'ok');
+    }
+  });
+});
+
+/* ---------------- 工具：CSV 下载 ---------------- */
+function downloadCSV(filename, rows) {
+  const csv = '\ufeff' + rows.map(r => r.map(c => `"${String(c).replace(/"/g, '""')}"`).join(',')).join('\r\n');
+  const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = filename;
+  document.body.appendChild(a);
+  a.click();
+  a.remove();
+  setTimeout(() => URL.revokeObjectURL(a.href), 3000);
+}
+
+/* ---------------- API 联调模式 ---------------- */
+async function apiCall(path, options = {}) {
+  const headers = {
+    'Content-Type': 'application/json',
+    ...(API.token ? { Authorization: 'Bearer ' + API.token } : {}),
+    ...(options.headers || {})
+  };
+  const response = await fetch(API.base + path, { ...options, headers });
+  let body = {};
+  try { body = await response.json(); } catch (err) { /* ignore */ }
+  if (!response.ok || body.code !== 0) {
+    throw new Error(body.message || `请求失败（${response.status}）`);
+  }
+  return body.data;
+}
+
+async function initApiMode() {
+  if (!API.base) return;
+  try {
+    const login = await apiCall('/api/v1/auth/login', {
+      method: 'POST',
+      body: JSON.stringify({ username: 'admin', password: 'admin123' })
+    });
+    API.token = login.token;
+    const data = await apiCall('/api/v1/bootstrap');
+    applyApiData(data);
+    API.enabled = true;
+    toast('已连接后端 API，当前展示数据库数据', 'ok');
+  } catch (err) {
+    console.warn('API 联调失败，继续使用本地演示数据', err);
+    toast('后端未连接，继续使用本地演示数据', 'warn');
+  }
+}
+
+function applyApiData(data) {
+  const points = (data.points || []).map(p => ({ ...p, code: p.id }));
+  const warnings = (data.warnings || []).map(w => {
+    const threshold = (String(w.value || '').match(/阈值\s*([\d.]+)/) || [])[1];
+    return {
+      ...w,
+      raw: w.raw || {
+        warningId: w.id,
+        pointCode: w.pointId,
+        warningType: w.type,
+        warningValue: parseFloat(String(w.value || '0')),
+        threshold: threshold ? Number(threshold) : null,
+        deviceCode: w.device,
+        pushTime: w.createdAt,
+        vendor: '水文感知平台'
+      }
+    };
+  });
+
+  if (points.length) {
+    POINTS.splice(0, POINTS.length, ...points);
+    state.points = POINTS;
+  }
+  if (warnings.length) {
+    WARNINGS.splice(0, WARNINGS.length, ...warnings);
+    state.warnings = WARNINGS;
+  }
+
+  const current = state.selectedPoint;
+  state.selectedPoint = points.some(p => p.id === current) ? current : (points[0] ? points[0].id : current);
+  renderMarkers();
+  refreshCounts();
+  renderFeed();
+  renderWarnings();
+  renderPointTable();
+  if (state.view === 'map' || state.view === 'detail') selectPoint(state.selectedPoint);
+}
+
+async function refreshFromApi() {
+  const data = await apiCall('/api/v1/bootstrap');
+  applyApiData(data);
+}
+
+async function simulateViaApi() {
+  try {
+    const warning = await apiCall('/api/v1/warnings/simulate', { method: 'POST' });
+    await refreshFromApi();
+    if (warning && warning.pointId) selectPoint(warning.pointId);
+    beep();
+    speakWarning(warning);
+    toast(`后端已生成预警：${warning.point} ${warning.type}`, 'error');
+  } catch (err) {
+    toast('模拟预警失败：' + err.message, 'error');
+  }
+}
+
+/* ---------------- 初始化 ---------------- */
+renderMarkers();
+applyMap();
+refreshCounts();
+renderFeed();
+selectPoint('P001');
+renderWarnings();
+renderPointTable();
+renderTeams();
+renderVideo();
+renderStats();
+renderMobile();
+initApiMode();
+// 支持通过地址栏 hash 直达页面，便于演示与截图
+const routeNames = ['map', 'video', 'warnings', 'points', 'team', 'stats', 'mobile', 'detail'];
+function applyHash() {
+  const h = location.hash.replace('#', '');
+  if (routeNames.includes(h)) showView(h);
+  else if (h === 'judge') {
+    const pending = state.warnings.find(w => w.status === 'pending');
+    openJudge(pending ? pending.id : state.warnings[0].id);
+  }
+}
+window.addEventListener('hashchange', applyHash);
+applyHash();
+setInterval(() => {
+  // 模拟数据刷新：轻微波动当前时间显示
+  const p = state.points.find(x => x.id === state.selectedPoint);
+  if (p && state.view === 'map' && p.status !== 'offline') {
+    const t = nowHMS();
+    $('#selUpdated').textContent = t;
+    const el = $('.cam-name .q');
+    if (el) el.textContent = '球机 · ' + t;
+  }
+}, 15000);
+
+</script>
+</body>
+</html>

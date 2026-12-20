@@ -1,0 +1,7 @@
+backend/target/
+deploy/.env
+**/.env
+node_modules/
+*.log
+.DS_Store
+~$*

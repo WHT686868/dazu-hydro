@@ -1,0 +1,976 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>大足区水文监测预警平台 · 交互演示</title>
+<link rel="stylesheet" href="styles.css?v=20261203b">
+</head>
+<body>
+
+<svg style="display:none" aria-hidden="true">
+  <symbol id="ico-drop" viewBox="0 0 24 24"><path d="M12 2.7c3.6 4.4 6.4 8 6.4 11.2A6.4 6.4 0 0 1 12 20.3a6.4 6.4 0 0 1-6.4-6.4C5.6 10.7 8.4 7.1 12 2.7Z" fill="currentColor"/><path d="M9.2 14.2a2.9 2.9 0 0 0 2.9 2.9" stroke="#fff" stroke-width="1.4" fill="none" stroke-linecap="round" opacity=".7"/></symbol>
+  <symbol id="ico-search" viewBox="0 0 24 24"><circle cx="11" cy="11" r="6.4" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="m16 16 4 4" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></symbol>
+  <symbol id="ico-volume" viewBox="0 0 24 24"><path d="M4 9.5h3.4L12 5.6v12.8L7.4 14.5H4z" fill="currentColor"/><path d="M15.5 9a4.4 4.4 0 0 1 0 6M18 6.6a8 8 0 0 1 0 10.8" stroke="currentColor" stroke-width="1.8" fill="none" stroke-linecap="round"/></symbol>
+  <symbol id="ico-mute" viewBox="0 0 24 24"><path d="M4 9.5h3.4L12 5.6v12.8L7.4 14.5H4z" fill="currentColor"/><path d="m15.5 9.5 5 5m0-5-5 5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></symbol>
+  <symbol id="ico-camera" viewBox="0 0 24 24"><rect x="3" y="6.5" width="12.5" height="11" rx="2.4" fill="none" stroke="currentColor" stroke-width="1.7"/><path d="m15.5 10.4 5-2.7v8.6l-5-2.7z" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/></symbol>
+  <symbol id="ico-pin" viewBox="0 0 24 24"><path d="M12 21s6.5-5.6 6.5-11A6.5 6.5 0 0 0 5.5 10c0 5.4 6.5 11 6.5 11Z" fill="none" stroke="currentColor" stroke-width="1.7"/><circle cx="12" cy="10" r="2.4" fill="currentColor"/></symbol>
+  <symbol id="ico-phone" viewBox="0 0 24 24"><path d="M7 3.5h10a2 2 0 0 1 2 2v13a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2v-13a2 2 0 0 1 2-2Z" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M10 18h4" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></symbol>
+  <symbol id="ico-download" viewBox="0 0 24 24"><path d="M12 4v10m0 0 3.6-3.6M12 14l-3.6-3.6" stroke="currentColor" stroke-width="1.7" fill="none" stroke-linecap="round" stroke-linejoin="round"/><path d="M5 17.5v1.5h14v-1.5" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></symbol>
+  <symbol id="ico-close" viewBox="0 0 24 24"><path d="m6 6 12 12M18 6 6 18" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></symbol>
+  <symbol id="ico-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></symbol>
+  <symbol id="ico-warn" viewBox="0 0 24 24"><path d="M12 3.8 21 20H3z" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/><path d="M12 9.5v4.4" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/><circle cx="12" cy="17" r="1" fill="currentColor"/></symbol>
+  <symbol id="ico-back" viewBox="0 0 24 24"><path d="M14.5 5 8 12l6.5 7" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+  <symbol id="ico-msg" viewBox="0 0 24 24"><path d="M4 5.5h16v11H9l-5 4z" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/><path d="M8 9.5h8M8 12.5h5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></symbol>
+  <symbol id="ico-user" viewBox="0 0 24 24"><circle cx="12" cy="8.5" r="3.4" fill="none" stroke="currentColor" stroke-width="1.7"/><path d="M5 20c.8-3.6 3.5-5.4 7-5.4s6.2 1.8 7 5.4" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></symbol>
+</svg>
+
+<header class="topbar">
+  <div class="brand">
+    <div class="brand-mark"><svg width="21" height="21" style="color:#fff"><use href="#ico-drop"/></svg></div>
+    <div class="brand-text">
+      <strong>大足区水文监测预警平台</strong>
+      <small>DAZU HYDROLOGICAL MONITORING &amp; WARNING PLATFORM</small>
+    </div>
+  </div>
+
+  <nav class="nav" id="mainNav">
+    <button class="nav-btn active" data-view="map">地图监控</button>
+    <button class="nav-btn" data-view="video">视频轮播</button>
+    <button class="nav-btn" data-view="warnings">预警管理 <em class="nav-badge" id="navAlertCount">2</em></button>
+    <button class="nav-btn" data-view="points">点位管理</button>
+    <button class="nav-btn" data-view="team">人员队伍</button>
+    <button class="nav-btn" data-view="stats">统计分析</button>
+    <button class="nav-btn" data-view="mobile">小程序演示</button>
+  </nav>
+
+  <div class="top-actions">
+    <div class="clock">
+      <div class="clock-time" id="clockTime">09:16:42</div>
+      <div class="clock-date" id="clockDate">2026年12月3日 星期四</div>
+    </div>
+    <button class="alert-pill" data-view="warnings"><span class="live-dot">当前预警</span><b id="navAlertBadge">2</b></button>
+    <button class="icon-btn on" id="soundBtn" title="预警提示音开关">
+      <svg width="17" height="17"><use href="#ico-volume" id="soundIcon"/></svg>
+    </button>
+    <div class="user"><span class="avatar">张</span>值班员 · 张磊</div>
+  </div>
+</header>
+
+<main>
+  <!-- ================= 地图监控 ================= -->
+  <section class="view active" id="view-map">
+    <div class="map-layout">
+      <aside class="map-side left">
+        <div class="side-title"><b>运行态势</b><span class="live-dot">实时</span></div>
+        <div class="mini-stats">
+          <div class="mini-stat">
+            <div class="ms-value" id="statOnline">78<small>/82</small></div>
+            <div class="ms-label">在线点位</div>
+          </div>
+          <div class="mini-stat">
+            <div class="ms-value danger" id="statAlert">2</div>
+            <div class="ms-label">预警中点位</div>
+          </div>
+          <div class="mini-stat wide">
+            <div>
+              <div class="ms-value" id="statRate">98.4<small>%</small></div>
+              <div class="ms-label">设备在线率 · 242/246</div>
+            </div>
+            <svg class="ms-spark" viewBox="0 0 88 26" preserveAspectRatio="none">
+              <path d="M0 20 10 17 20 18 30 12 40 14 50 9 60 11 70 6 80 8 88 4" fill="none" stroke="#22c8dc" stroke-width="1.6"/>
+              <path d="M0 20 10 17 20 18 30 12 40 14 50 9 60 11 70 6 80 8 88 4V26H0Z" fill="rgba(34,200,220,.13)"/>
+            </svg>
+          </div>
+        </div>
+
+        <div class="side-panel">
+          <div class="side-title"><b>预警动态</b><span class="live-dot">LIVE</span></div>
+          <div class="feed-list" id="alertFeed"></div>
+        </div>
+        <div class="side-foot">
+          数据来源：厂家平台汇聚计算后推送<br>
+          监测上报延迟 ≤ 60s · 预警展示延迟 ≤ 30s
+        </div>
+      </aside>
+
+      <div class="map-stage" id="mapStage">
+        <div class="map-topbar">
+          <div class="search-field">
+            <svg width="14" height="14" style="color:#9dbcd6"><use href="#ico-search"/></svg>
+            <input id="mapSearch" placeholder="搜索点位 / 街镇名称">
+          </div>
+          <div class="chips" id="mapFilter">
+            <button class="chip active" data-filter="all">全部</button>
+            <button class="chip" data-filter="alert">预警中</button>
+            <button class="chip" data-filter="normal">正常</button>
+            <button class="chip" data-filter="offline">离线</button>
+          </div>
+          <div class="spacer"></div>
+          <button class="btn btn-light" id="voiceBtn" title="预警语音播报开关"><svg width="14" height="14" style="vertical-align:-2px;margin-right:4px"><use href="#ico-volume" id="voiceIcon"/></svg><span id="voiceLabel">语音播报 开</span></button>
+          <button class="btn btn-light" id="simulateBtn">＋ 模拟预警推送</button>
+        </div>
+
+        <svg id="regionMap" viewBox="0 0 1000 660" preserveAspectRatio="xMidYMid meet">
+          <defs>
+            <linearGradient id="landGrad" x1="0" y1="0" x2="1" y2="1">
+              <stop offset="0" stop-color="#123f5d"/>
+              <stop offset=".55" stop-color="#0d3049"/>
+              <stop offset="1" stop-color="#0a2438"/>
+            </linearGradient>
+            <pattern id="gridPat" width="40" height="40" patternUnits="userSpaceOnUse">
+              <path d="M40 0H0V40" fill="none" stroke="rgba(90,160,220,.09)" stroke-width="1"/>
+            </pattern>
+            <filter id="riverGlow" x="-20%" y="-20%" width="140%" height="140%">
+              <feGaussianBlur stdDeviation="2.4" result="b"/>
+              <feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge>
+            </filter>
+          </defs>
+          <rect width="1000" height="660" fill="#061a2e"/>
+          <rect width="1000" height="660" fill="url(#gridPat)"/>
+          <g id="mapWorld">
+            <path class="region" d="M300 95C380 60 520 70 610 100c110 30 190 80 230 160 30 70 10 160-50 230-50 60-140 100-230 95-60 15-140 0-210-30-80-30-140-85-165-155-25-70-10-150 30-205 25-40 50-75 85-100Z"/>
+            <path class="region-inner" d="M300 95C380 60 520 70 610 100c110 30 190 80 230 160 30 70 10 160-50 230-50 60-140 100-230 95-60 15-140 0-210-30-80-30-140-85-165-155-25-70-10-150 30-205 25-40 50-75 85-100Z"/>
+            <path class="river" d="M245 128c90 60 120 118 200 158s150 66 218 146c46 54 90 88 148 112" stroke-width="3.4"/>
+            <path class="river" d="M410 108c-8 88 42 130 86 176 52 54 40 118 26 190-8 42-4 84 18 122" stroke-width="2.4"/>
+            <path class="river" d="M268 356c96 22 142 4 214-24 60-24 108-18 158 6 46 22 92 20 138 2" stroke-width="2.2"/>
+            <path class="river" d="M704 168c-6 62 14 112 42 158 34 56 36 118 20 180" stroke-width="1.8"/>
+            <g class="towns">
+              <text class="town-label" x="612" y="178">宝顶镇</text>
+              <text class="town-label" x="512" y="492">珠溪镇</text>
+              <text class="town-label" x="316" y="152">中敖镇</text>
+              <text class="town-label" x="428" y="96">回龙镇</text>
+              <text class="town-label" x="466" y="412">龙水镇</text>
+              <text class="town-label" x="360" y="280">龙岗街道</text>
+              <text class="town-label" x="742" y="280">万古镇</text>
+              <text class="town-label" x="288" y="388">三驱镇</text>
+              <text class="town-label" x="232" y="272">铁山镇</text>
+              <text class="town-label" x="708" y="152">国梁镇</text>
+              <text class="town-label" x="596" y="574">邮亭镇</text>
+              <text class="town-label" x="258" y="472">高坪镇</text>
+              <text class="town-label" x="828" y="332">古龙镇</text>
+              <text class="town-label" x="772" y="548">雍溪镇</text>
+              <text class="town-label" x="734" y="336">玉龙镇</text>
+              <text class="town-label" x="688" y="548">拾万镇</text>
+            </g>
+            <text class="region-label" x="292" y="590">大足区</text>
+            <g id="pointsLayer"></g>
+          </g>
+        </svg>
+
+        <div class="map-popup hidden" id="mapPopup"></div>
+
+        <div class="map-legend">
+          <span class="legend-item"><i class="legend-dot normal"></i>正常点位</span>
+          <span class="legend-item"><i class="legend-dot alert"></i>预警中</span>
+          <span class="legend-item"><i class="legend-dot offline"></i>设备离线</span>
+          <span class="legend-item"><i style="width:16px;height:2px;background:#319cd6"></i>水系</span>
+        </div>
+        <div class="map-zoom">
+          <button data-zoom="in" title="放大">＋</button>
+          <button data-zoom="out" title="缩小">－</button>
+          <button data-zoom="reset" title="复位" style="font-size:12px">复位</button>
+        </div>
+        <div class="map-scale"><span>0</span><i></i><span>5km</span></div>
+        <div class="map-footnote">演示展示 30 个代表性点位 · 全区共 82 个水文点位</div>
+      </div>
+
+      <aside class="map-side right">
+        <div class="side-title"><b>点位实时</b><span class="live-dot">30s 刷新</span></div>
+        <div class="sel-head">
+          <div>
+            <h3 id="selName">化龙水库</h3>
+            <p id="selMeta">宝顶镇 · 水库 · P001</p>
+          </div>
+          <span class="tag tag-red" id="selStatus">预警中</span>
+        </div>
+        <div class="data-grid">
+          <div class="data-cell">
+            <span>实时雨量</span>
+            <strong id="selRain">38.6</strong><em>mm/h</em>
+            <span class="sub" id="selRainSub">1h 累计 22.4mm</span>
+          </div>
+          <div class="data-cell over" id="selLevelCell">
+            <span>实时水位</span>
+            <strong id="selLevel">42.80</strong><em>m</em>
+            <span class="sub" id="selLevelSub">阈值 42.00m · 超限</span>
+          </div>
+          <div class="data-cell wide">
+            <span>水压 / 设备状态</span>
+            <strong id="selPressure">396</strong><em>kPa</em>
+            <span class="sub" id="selPressureSub">水位计 · 雨量计 · 球机 均在线</span>
+          </div>
+        </div>
+        <div class="mini-video" id="selCam"></div>
+        <div class="owner-box">
+          <div class="owner-row"><span>点位负责人</span><b id="selOwner">陈建国</b></div>
+          <div class="owner-row"><span>联系电话</span><b id="selPhone">138****6621</b></div>
+          <div class="owner-row"><span>管理队伍</span><b id="selTeam">宝顶镇防汛巡护队</b></div>
+          <div class="owner-row"><span>数据更新</span><b id="selUpdated">09:14:22</b></div>
+        </div>
+        <div class="side-actions">
+          <button class="btn btn-dark btn-sm" id="detailVoiceBtn">语音播报</button>
+          <button class="btn btn-dark btn-sm" id="btnDetail">查看点位详情</button>
+          <button class="btn btn-primary btn-sm" id="btnJudge">进入预警研判</button>
+        </div>
+      </aside>
+    </div>
+  </section>
+
+  <!-- ================= 点位详情 ================= -->
+  <section class="view" id="view-detail">
+    <div class="page">
+      <div class="breadcrumb"><span data-view="map" style="cursor:pointer">地图监控</span> / 点位详情</div>
+      <div class="detail-hero">
+        <div class="dh-main">
+          <div class="dh-icon"><svg width="24" height="24" style="color:#eaf7ff"><use href="#ico-pin"/></svg></div>
+          <div>
+            <h2 id="dtName">化龙水库</h2>
+            <div class="dh-meta">
+              <span>编号 <b id="dtMeta">P001 · 宝顶镇 · 水库</b></span>
+              <span>负责人 <b id="dtOwner">陈建国</b></span>
+              <span>电话 <b id="dtPhone">138****6621</b></span>
+              <span>队伍 <b id="dtTeam">宝顶镇防汛巡护队</b></span>
+            </div>
+          </div>
+        </div>
+        <div class="dh-actions">
+          <span class="tag" id="dtStatus" style="background:rgba(255,255,255,.16);color:#fff">预警中</span>
+          <button class="btn btn-ghost btn-sm" data-view="map">返回地图</button>
+        </div>
+      </div>
+
+      <div class="detail-grid">
+        <div>
+          <div class="data-cards">
+            <div class="d-card">
+              <div class="dc-label">实时雨量 <span class="tag tag-blue" style="height:18px;font-size:10px">雨量计</span></div>
+              <div class="dc-value"><span id="dtRain">38.6</span><small>mm/h</small></div>
+              <div class="dc-sub" id="dtRainSub">1h 累计 22.4mm · 24h 累计 66.8mm</div>
+            </div>
+            <div class="d-card alert-card" id="dtLevelCard">
+              <div class="dc-label">实时水位 <span class="tag tag-orange" style="height:18px;font-size:10px">超阈值</span></div>
+              <div class="dc-value"><span id="dtLevel">42.80</span><small>m</small></div>
+              <div class="dc-sub" id="dtLevelSub">预警阈值 42.00m · 超限 0.80m</div>
+            </div>
+            <div class="d-card">
+              <div class="dc-label">水压 <span class="tag tag-teal" style="height:18px;font-size:10px">水位计</span></div>
+              <div class="dc-value"><span id="dtPressure">396</span><small>kPa</small></div>
+              <div class="dc-sub">设备编号 WL-0213 · 在线</div>
+            </div>
+          </div>
+
+          <div class="panel">
+            <div class="panel-head">
+              <div class="panel-title">监测趋势 <span class="panel-sub" id="dtUpdated">最后更新 09:14:22</span></div>
+              <div class="trend-tabs" id="detailTrendTabs">
+                <button class="tab-btn active" data-range="24h">24小时</button>
+                <button class="tab-btn" data-range="7d">7天</button>
+              </div>
+            </div>
+            <div class="chart-wrap" id="detailTrend"></div>
+          </div>
+
+          <div class="panel history-panel">
+            <div class="panel-head">
+              <div class="panel-title">历史预警记录 <span class="panel-sub">近 3 个月</span></div>
+              <button class="btn btn-ghost btn-sm" data-view="warnings">全部预警</button>
+            </div>
+            <div class="tbl-wrap">
+              <table class="tbl">
+                <thead><tr><th>预警编号</th><th>时间</th><th>预警类型</th><th>预警值</th><th>研判结果</th><th>处置状态</th></tr></thead>
+                <tbody id="detailHistory"></tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+
+        <div class="panel video-side detail-video">
+          <div class="panel-head">
+            <div class="panel-title">实时视频 <span class="panel-sub">球机 · 1080P</span></div>
+            <span class="tag tag-green">在线</span>
+          </div>
+          <div class="panel-body" style="padding:12px">
+            <div class="cam-wrap">
+              <div class="cam" id="detailCam"></div>
+              <div class="ptz">
+                <div class="ptz-title"><span>云台控制 PTZ</span><span class="tag tag-gray" style="height:19px;font-size:10px">控制锁：张磊</span></div>
+                <div class="ptz-main">
+                  <div class="ptz-pad">
+                    <span></span>
+                    <button class="ptz-btn" data-ptz="up">▲</button>
+                    <span></span>
+                    <button class="ptz-btn" data-ptz="left">◀</button>
+                    <button class="ptz-btn center" data-ptz="home">归位</button>
+                    <button class="ptz-btn" data-ptz="right">▶</button>
+                    <span></span>
+                    <button class="ptz-btn" data-ptz="down">▼</button>
+                    <span></span>
+                  </div>
+                  <div class="ptz-side">
+                    <div class="ptz-zoom">
+                      <button class="ptz-btn" data-ptz="zoom-in">＋ 变倍</button>
+                      <button class="ptz-btn" data-ptz="zoom-out">－ 变倍</button>
+                    </div>
+                    <div class="presets">
+                      <button class="preset" data-preset="1">预置位1 · 水位尺</button>
+                      <button class="preset" data-preset="2">预置位2 · 溢洪道</button>
+                      <button class="preset" data-preset="3">预置位3 · 上游断面</button>
+                    </div>
+                  </div>
+                </div>
+                <div class="ptz-note">同一摄像头同一时间仅允许一路控制，操作全程留痕</div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ================= 视频轮播 ================= -->
+  <section class="view" id="view-video">
+    <div class="page" style="padding-bottom:18px">
+      <div class="page-head">
+        <div>
+          <h1>视频监控轮播</h1>
+          <p>点位摄像头实时流统一接入 · 支持分屏轮播与云台控制</p>
+        </div>
+        <div class="head-actions">
+          <span class="tag tag-green">已接入 76 路</span>
+          <span class="tag tag-gray">流媒体服务正常</span>
+        </div>
+      </div>
+      <div class="video-layout">
+        <div class="panel video-main">
+          <div class="video-toolbar">
+            <div class="seg" id="splitSeg">
+              <button data-split="1">1 分屏</button>
+              <button class="active" data-split="4">4 分屏</button>
+              <button data-split="9">9 分屏</button>
+            </div>
+            <label class="switch"><input type="checkbox" id="autoPoll"><i></i>自动轮播</label>
+            <div class="field">间隔
+              <select class="select" id="pollInterval" style="min-width:86px">
+                <option value="5">5 秒</option>
+                <option value="10" selected>10 秒</option>
+                <option value="30">30 秒</option>
+                <option value="60">60 秒</option>
+              </select>
+            </div>
+            <div class="spacer"></div>
+            <span class="muted" style="font-size:11.5px" id="pollHint">已选 9 个点位 · 预加载已开启</span>
+          </div>
+          <div class="vgrid split-4" id="videoGrid"></div>
+        </div>
+
+        <aside class="panel video-aside">
+          <div class="panel-head">
+            <div class="panel-title">轮播点位</div>
+            <span class="muted" style="font-size:11px">
+              <button class="btn-link" data-pl-all>全选</button> / <button class="btn-link" data-pl-none>清空</button>
+            </span>
+          </div>
+          <div class="playlist" id="videoPointList"></div>
+          <div class="video-ptz" id="videoPtz" style="display:none">
+            <h4>单画面云台控制</h4>
+            <div class="ptz-main">
+              <div class="ptz-pad">
+                <span></span><button class="ptz-btn" data-ptz="up">▲</button><span></span>
+                <button class="ptz-btn" data-ptz="left">◀</button>
+                <button class="ptz-btn center" data-ptz="home">归位</button>
+                <button class="ptz-btn" data-ptz="right">▶</button>
+                <span></span><button class="ptz-btn" data-ptz="down">▼</button><span></span>
+              </div>
+              <div class="ptz-side">
+                <div class="ptz-zoom">
+                  <button class="ptz-btn" data-ptz="zoom-in">＋</button>
+                  <button class="ptz-btn" data-ptz="zoom-out">－</button>
+                </div>
+                <div class="presets">
+                  <button class="preset" data-preset="1">水位尺</button>
+                  <button class="preset" data-preset="2">溢洪道</button>
+                </div>
+              </div>
+            </div>
+          </div>
+        </aside>
+      </div>
+    </div>
+  </section>
+
+  <!-- ================= 预警管理 ================= -->
+  <section class="view" id="view-warnings">
+    <div class="page">
+      <div class="page-head">
+        <div>
+          <h1>预警管理</h1>
+          <p>预警工单全生命周期跟踪 · 待研判 → 通知 → 现场反馈 → 闭环</p>
+        </div>
+        <div class="head-actions">
+          <button class="btn btn-ghost" id="exportWarnings"><svg width="15" height="15"><use href="#ico-download"/></svg>导出报表</button>
+          <button class="btn btn-primary" data-view="map">返回地图</button>
+        </div>
+      </div>
+
+      <div class="kpi-row">
+        <div class="kpi">
+          <div class="kpi-label">待研判预警</div>
+          <div class="kpi-value danger" id="kpiPending">2<small>条</small></div>
+          <div class="kpi-foot">最早等待 04:32 · 需 5 分钟内研判</div>
+        </div>
+        <div class="kpi">
+          <div class="kpi-label">今日预警总数</div>
+          <div class="kpi-value">18<small>条</small></div>
+          <div class="kpi-foot">较昨日 +3 条 · 真实 14 / 误报 4</div>
+        </div>
+        <div class="kpi">
+          <div class="kpi-label">平均研判响应</div>
+          <div class="kpi-value">3.2<small>分钟</small></div>
+          <div class="kpi-foot">目标 ≤ 5 分钟 · 达标率 96.8%</div>
+        </div>
+        <div class="kpi">
+          <div class="kpi-label">预警闭环率</div>
+          <div class="kpi-value ok">92.6<small>%</small></div>
+          <div class="kpi-foot">本月 186 条 · 闭环 172 条</div>
+        </div>
+      </div>
+
+      <div class="panel">
+        <div class="filter-bar">
+          <div class="field">时间段
+            <select class="select" id="fRange" style="min-width:108px">
+              <option>近 7 天</option><option>今日</option><option>本月</option><option>自定义</option>
+            </select>
+          </div>
+          <div class="field">状态
+            <select class="select" id="fStatus">
+              <option value="all">全部状态</option>
+              <option value="pending">待研判</option>
+              <option value="waiting">待反馈</option>
+              <option value="fed">已反馈</option>
+              <option value="closed">已闭环</option>
+              <option value="false">误报完结</option>
+            </select>
+          </div>
+          <div class="field">预警类型
+            <select class="select" id="fType">
+              <option value="all">全部类型</option>
+              <option value="水位超限">水位超限</option>
+              <option value="雨量超限">雨量超限</option>
+              <option value="设备离线">设备离线</option>
+            </select>
+          </div>
+          <div class="field">
+            <input class="input" id="fSearch" placeholder="搜索编号 / 点位名称" style="min-width:190px">
+          </div>
+          <div class="spacer"></div>
+          <span class="muted" style="font-size:11.5px" id="warnCountLabel">共 9 条预警工单</span>
+        </div>
+        <div class="tbl-wrap">
+          <table class="tbl">
+            <thead>
+              <tr>
+                <th>预警编号</th><th>预警时间</th><th>点位</th><th>预警类型</th><th>预警值</th>
+                <th>研判结果</th><th>通知状态</th><th>反馈状态</th><th>当前状态</th><th>操作</th>
+              </tr>
+            </thead>
+            <tbody id="warningRows"></tbody>
+          </table>
+        </div>
+        <div class="pager">
+          <span>共 9 条记录 · 每页 10 条</span>
+          <div class="pager-btns">
+            <button disabled>‹</button><button class="active">1</button><button disabled>›</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ================= 预警研判 ================= -->
+  <section class="view" id="view-judge">
+    <div class="page">
+      <div class="breadcrumb"><span data-view="warnings" style="cursor:pointer">预警管理</span> / 预警研判处理</div>
+      <div class="page-head">
+        <div>
+          <h1>预警研判处理 <span class="tag tag-orange" id="judgeStatusTag" style="vertical-align:middle">待研判</span></h1>
+          <p id="judgeSub">结合点位实时数据与视频画面进行人工比对，研判结果提交后不可修改</p>
+        </div>
+        <div class="head-actions">
+          <span class="tag tag-red" id="judgeCountdown">研判倒计时 04:32</span>
+          <button class="btn btn-ghost" data-view="warnings">返回列表</button>
+        </div>
+      </div>
+
+      <div class="judge-banner">
+        <svg width="18" height="18" style="color:#d97706"><use href="#ico-warn"/></svg>
+        <div>该预警由 <b>张磊</b> 锁定研判中，其他人进入仅可查看；研判为真实后将自动下发 <b>预警短信</b> 与 <b>AI 机器人语音呼叫</b> 至点位负责人。</div>
+      </div>
+
+      <div class="judge-grid">
+        <div class="panel">
+          <div class="panel-head"><div class="panel-title">预警信息 <span class="panel-sub" id="judgeId">YJ202612030012</span></div><span class="tag tag-red">水位超限</span></div>
+          <div class="panel-body">
+            <div class="info-list">
+              <div class="info-row"><span>预警时间</span><b id="judgeTime">2026-12-03 09:12:08</b></div>
+              <div class="info-row"><span>预警点位</span><b id="judgePoint">宝顶镇 · 化龙水库</b></div>
+              <div class="info-row"><span>预警类型</span><b id="judgeType">水位超限</b></div>
+              <div class="info-row"><span>预警值</span><b id="judgeValue">42.80 m（阈值 42.00 m）</b></div>
+              <div class="info-row wide"><span>触发设备</span><b id="judgeDevice">WL-0213 雷达水位计 · 厂家平台推送</b></div>
+            </div>
+            <div class="raw-box" id="judgeRaw"></div>
+            <div class="lock-note">视频不可用时允许仅凭监测数据研判，但需在研判意见中说明原因。</div>
+          </div>
+        </div>
+
+        <div class="panel">
+          <div class="panel-head"><div class="panel-title">实时数据比对</div><span class="muted" style="font-size:11px" id="judgeUpdated">数据更新 09:14:22</span></div>
+          <div class="panel-body">
+            <div class="data-cards" style="grid-template-columns:1fr 1fr">
+              <div class="d-card">
+                <div class="dc-label">实时雨量</div>
+                <div class="dc-value"><span id="judgeRain">38.6</span><small>mm/h</small></div>
+                <div class="dc-sub" id="judgeRainSub">1h 累计 22.4mm</div>
+              </div>
+              <div class="d-card alert-card">
+                <div class="dc-label">实时水位</div>
+                <div class="dc-value"><span id="judgeLevel">42.80</span><small>m</small></div>
+                <div class="dc-sub" id="judgeLevelSub">阈值 42.00m · 超限</div>
+              </div>
+            </div>
+            <div class="chart-wrap" id="judgeTrend"></div>
+          </div>
+        </div>
+
+        <div class="panel judge-video">
+          <div class="panel-head"><div class="panel-title">现场实时画面</div><span class="tag tag-green">1080P</span></div>
+          <div class="panel-body" style="padding:12px">
+            <div class="cam-wrap">
+              <div class="cam" id="judgeCam"></div>
+              <div class="ptz">
+                <div class="ptz-title"><span>云台控制 · 查看现场细节</span><span class="muted" style="font-size:10px">控制锁已获取</span></div>
+                <div class="ptz-main">
+                  <div class="ptz-pad" style="width:104px;height:104px">
+                    <span></span><button class="ptz-btn" data-ptz="up">▲</button><span></span>
+                    <button class="ptz-btn" data-ptz="left">◀</button>
+                    <button class="ptz-btn center" data-ptz="home">归位</button>
+                    <button class="ptz-btn" data-ptz="right">▶</button>
+                    <span></span><button class="ptz-btn" data-ptz="down">▼</button><span></span>
+                  </div>
+                  <div class="ptz-side">
+                    <div class="ptz-zoom">
+                      <button class="ptz-btn" data-ptz="zoom-in">＋</button>
+                      <button class="ptz-btn" data-ptz="zoom-out">－</button>
+                    </div>
+                    <div class="presets">
+                      <button class="preset" data-preset="1">水位尺</button>
+                      <button class="preset" data-preset="2">溢洪道</button>
+                      <button class="preset" data-preset="3">上游断面</button>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="panel" style="margin-top:14px">
+        <div class="panel-head"><div class="panel-title">研判结论</div><span class="muted" style="font-size:11px">真实预警须填写意见，误报可直接提交</span></div>
+        <div class="panel-body">
+          <div class="radio-cards" id="judgeOptions">
+            <label class="radio-card real">
+              <input type="radio" name="judgeResult" value="true">
+              <span class="rc-dot"></span>
+              <span><b>预警真实</b><small>确认险情风险，向点位负责人发送短信并触发 AI 语音呼叫，工单进入待反馈</small></span>
+            </label>
+            <label class="radio-card false">
+              <input type="radio" name="judgeResult" value="false">
+              <span class="rc-dot"></span>
+              <span><b>预警不真实（误报）</b><small>数据与现场画面比对无异常，直接完结该条预警，无需填写研判意见</small></span>
+            </label>
+          </div>
+          <div id="judgeNoteWrap">
+            <textarea class="textarea" id="judgeNote" maxlength="500" placeholder="请填写研判意见（必填）：如“视频画面水位已漫过警戒线约 30cm，上游来水持续，确认为真实预警”"></textarea>
+            <div class="counter"><span id="judgeCount">0</span>/500</div>
+          </div>
+          <div id="judgeNoteHint" style="display:none;padding:12px 14px;background:#f6f8fb;border:1px dashed #cfd9e4;border-radius:8px;font-size:12px;color:#6e849c;margin-top:10px">预警不真实无需填写研判意见，可直接提交，工单将置为「误报完结」。</div>
+          <div class="judge-actions">
+            <button class="btn btn-ghost" data-view="warnings">取消</button>
+            <button class="btn btn-primary" id="judgeSubmitBtn" style="flex:0 0 200px">提交研判</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ================= 点位管理 ================= -->
+  <section class="view" id="view-points">
+    <div class="page">
+      <div class="page-head">
+        <div>
+          <h1>点位管理</h1>
+          <p>全区 82 个水文点位基础信息、设备关联、负责人绑定与预警阈值维护</p>
+        </div>
+        <div class="head-actions">
+          <button class="btn btn-ghost" id="importPoints"><svg width="15" height="15"><use href="#ico-download"/></svg>批量导入</button>
+          <button class="btn btn-primary" id="addPointBtn"><svg width="15" height="15"><use href="#ico-plus"/></svg>新增点位</button>
+        </div>
+      </div>
+
+      <div class="panel">
+        <div class="toolbar-row">
+          <div class="field">点位名称 <input class="input" id="pointSearch" placeholder="输入名称 / 编号"></div>
+          <div class="field">所属街镇
+            <select class="select" id="pointTown">
+              <option value="all">全部街镇</option>
+              <option>宝顶镇</option><option>珠溪镇</option><option>中敖镇</option><option>龙水镇</option><option>万古镇</option>
+            </select>
+          </div>
+          <div class="field">状态
+            <select class="select" id="pointStatus">
+              <option value="all">全部状态</option><option value="normal">正常运行</option>
+              <option value="alert">预警中</option><option value="offline">离线</option>
+            </select>
+          </div>
+          <div class="spacer"></div>
+          <span class="muted" style="font-size:11.5px" id="pointCount">共 30 个点位（演示）</span>
+        </div>
+        <div class="tbl-wrap">
+          <table class="tbl">
+            <thead><tr><th>点位编号</th><th>点位名称</th><th>所属街镇</th><th>类型</th><th>负责人</th><th>联系电话</th><th>管理队伍</th><th>设备</th><th>状态</th><th>操作</th></tr></thead>
+            <tbody id="pointRows"></tbody>
+          </table>
+        </div>
+        <div class="pager">
+          <span>共 30 条记录 · 演示展示代表性点位</span>
+          <div class="pager-btns"><button disabled>‹</button><button class="active">1</button><button disabled>›</button></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ================= 人员队伍 ================= -->
+  <section class="view" id="view-team">
+    <div class="page">
+      <div class="page-head">
+        <div>
+          <h1>人员与队伍管理</h1>
+          <p>点位负责人、管理队伍与点位绑定关系管理，人员变更实时生效于预警通知对象</p>
+        </div>
+        <div class="head-actions">
+          <button class="btn btn-primary" id="addPersonBtn"><svg width="15" height="15"><use href="#ico-plus"/></svg>新增人员</button>
+        </div>
+      </div>
+      <div class="team-layout">
+        <div class="panel">
+          <div class="panel-head"><div class="panel-title">管理队伍</div><button class="btn-link" id="addTeamBtn">新增队伍</button></div>
+          <div class="panel-body" id="teamList"></div>
+        </div>
+        <div class="panel">
+          <div class="panel-head"><div class="panel-title" id="personPanelTitle">人员列表</div><span class="muted" style="font-size:11.5px" id="personCount">共 8 人</span></div>
+          <div class="tbl-wrap">
+            <table class="tbl">
+              <thead><tr><th>姓名</th><th>角色</th><th>手机号</th><th>负责点位</th><th>所属队伍</th><th>账号状态</th><th>操作</th></tr></thead>
+              <tbody id="personRows"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ================= 统计分析 ================= -->
+  <section class="view" id="view-stats">
+    <div class="page">
+      <div class="page-head">
+        <div>
+          <h1>统计分析</h1>
+          <p>预警处置、监测数据、通知触达与设备运行多维度分析 · 支持报表导出</p>
+        </div>
+        <div class="head-actions">
+          <button class="btn btn-ghost" id="statExport"><svg width="15" height="15"><use href="#ico-download"/></svg>导出 Excel</button>
+        </div>
+      </div>
+
+      <div class="stats-head">
+        <div class="seg" id="statTabs">
+          <button class="active" data-tab="warning">预警统计</button>
+          <button data-tab="monitor">监测数据</button>
+          <button data-tab="notify">通知统计</button>
+          <button data-tab="device">设备统计</button>
+        </div>
+        <div class="stats-filters">
+          <div class="seg" id="statRange">
+            <button data-range="day">日</button>
+            <button data-range="week" class="active">周</button>
+            <button data-range="month">月</button>
+            <button data-range="flood">汛期</button>
+          </div>
+          <span class="muted" style="font-size:11.5px">统计范围：2026-11-27 ~ 2026-12-03</span>
+        </div>
+      </div>
+
+      <div class="kpi-row" id="statKpis"></div>
+
+      <div class="chart-grid">
+        <div class="panel chart-card">
+          <div class="panel-head">
+            <div class="panel-title" id="statLineTitle">预警趋势</div>
+            <div class="chart-legend" id="statLineLegend"></div>
+          </div>
+          <div class="panel-body" id="statLine"></div>
+        </div>
+        <div class="panel chart-card">
+          <div class="panel-head"><div class="panel-title" id="statDonutTitle">预警类型占比</div><span class="muted" style="font-size:11px">近 7 天</span></div>
+          <div class="panel-body">
+            <div class="donut-box">
+              <div id="statDonut"></div>
+              <div class="donut-legend" id="statDonutLegend"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="chart-grid" style="grid-template-columns:1fr 1fr">
+        <div class="panel chart-card">
+          <div class="panel-head"><div class="panel-title" id="statBarsTitle">点位预警频次 TOP 8</div><span class="muted" style="font-size:11px">点击可下钻明细</span></div>
+          <div class="panel-body"><div class="bar-list" id="statBars"></div></div>
+        </div>
+        <div class="panel chart-card">
+          <div class="panel-head"><div class="panel-title">重点指标明细</div><span class="muted" style="font-size:11px">目标达成情况</span></div>
+          <div class="tbl-wrap">
+            <table class="tbl">
+              <thead><tr><th>指标</th><th class="num">本期值</th><th class="num">目标</th><th>状态</th></tr></thead>
+              <tbody id="statTable"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ================= 微信小程序端 ================= -->
+  <section class="view" id="view-mobile">
+    <div class="mobile-wrap">
+      <div class="mobile-head">
+        <div>
+          <h1>预警处置微信小程序</h1>
+          <p>点位负责人通过微信小程序接收订阅消息、现场核查并反馈，无需下载安装 App，平台实时同步工单状态</p>
+        </div>
+        <div class="mobile-note">微信小程序模式 · 4 个核心界面 · 可点击反馈提交</div>
+      </div>
+
+      <div class="phones">
+        <!-- 登录 -->
+        <div class="phone-col">
+          <div class="device">
+            <div class="device-screen p-login">
+              <div class="p-status"><span>9:16</span><span>5G ▮▮▮</span></div>
+              <span class="wx-capsule"><i>···</i><i class="sep"></i><i>◎</i></span>
+              <div class="login-hero">
+                <div class="login-logo"><svg width="28" height="28" style="color:#fff"><use href="#ico-drop"/></svg></div>
+                <h3>大足区水文监测预警</h3>
+                <p>微信小程序 · 预警处置端</p>
+              </div>
+              <div class="login-card">
+                <div class="login-field"><label>手机号（微信授权）</label><input id="mobilePhone" value="138 0000 6621"></div>
+                <button class="p-btn" id="mobileLogin">微信手机号快捷登录</button>
+                <p class="login-privacy">登录即代表同意 <u>《用户隐私保护指引》</u></p>
+                <div class="login-alt"><button type="button" id="mobileAltLogin">使用验证码登录</button></div>
+              </div>
+              <div class="login-footer">大足区水利局 · 微信小程序端<br>无需下载安装，订阅消息实时触达</div>
+            </div>
+          </div>
+          <div class="p-label"><b>登录页</b>· 微信手机号快捷登录</div>
+        </div>
+
+        <!-- 消息 -->
+        <div class="phone-col">
+          <div class="device">
+            <div class="device-screen" id="msgPhone">
+              <div class="p-status"><span>9:16</span><span>5G ▮▮▮</span></div>
+              <div class="p-appbar">
+                <div class="bar-top"><span>预警处置</span><span class="wx-capsule"><i>···</i><i class="sep"></i><i>◎</i></span></div>
+                <h2>预警消息</h2>
+                <p>微信小程序 · 陈建国 · 仅展示负责点位的预警</p>
+              </div>
+              <div class="p-body">
+                <div class="p-summary">
+                  <div class="p-sum"><b>2</b><span>待现场核查</span></div>
+                  <div class="p-sum amber"><b>12</b><span>本月已反馈</span></div>
+                </div>
+                <div class="wx-sub">
+                  <span class="wx-sub-badge">订阅</span>
+                  <div class="wx-sub-main"><b>订阅消息已开启</b><span>新预警将通过微信「服务通知」推送</span></div>
+                  <button id="wxSubManage">管理</button>
+                </div>
+                <div class="p-section-title"><span>最新预警</span><span>下拉刷新</span></div>
+                <div id="mobileMsgs"></div>
+              </div>
+              <div class="p-tabbar">
+                <button class="active"><svg width="18" height="18"><use href="#ico-msg"/></svg>消息</button>
+                <button><svg width="18" height="18"><use href="#ico-pin"/></svg>我的点位</button>
+              </div>
+            </div>
+          </div>
+          <div class="p-label"><b>消息页</b>· 订阅消息 + 短信触达</div>
+        </div>
+
+        <!-- 详情与反馈 -->
+        <div class="phone-col">
+          <div class="device">
+            <div class="device-screen" id="detailPhone">
+              <div class="p-status"><span>9:17</span><span>5G ▮▮▮</span></div>
+              <div class="p-appbar" style="padding-bottom:11px">
+                <div class="bar-top"><span>‹ 返回</span><span class="wx-capsule"><i>···</i><i class="sep"></i><i>◎</i></span></div>
+                <h2 style="font-size:15px;margin-top:6px">预警详情与现场反馈</h2>
+                <p>预警编号 YJ202612030012 · 微信小程序</p>
+              </div>
+              <div class="p-body">
+                <div class="p-detail-card">
+                  <h3>化龙水库 <span class="tag tag-red">待核查</span></h3>
+                  <div class="sub">宝顶镇 · 水库 · P001</div>
+                  <div class="p-data-row">
+                    <div class="p-data"><span>预警值</span><b>42.80<i>m</i></b></div>
+                    <div class="p-data"><span>阈值</span><b>42.00<i>m</i></b></div>
+                    <div class="p-data"><span>雨量</span><b>38.6<i>mm/h</i></b></div>
+                  </div>
+                  <div class="p-warn-banner">水位超限预警：当前水位高于警戒线 0.80m，请立即赶赴现场核查堤坝、溢洪道及上下游水情。</div>
+                  <div class="p-timeline">
+                    <div class="p-tl-item"><i style="background:#07c160"></i><span><b>微信订阅消息</b> · 已送达 09:12:10</span></div>
+                    <div class="p-tl-item"><i></i><span><b>短信通知</b> · 已送达 09:15:06</span></div>
+                    <div class="p-tl-item"><i style="background:#e8890f"></i><span><b>AI 语音呼叫</b> · 未接听，09:16 重呼成功</span></div>
+                  </div>
+                </div>
+
+                <div class="p-form-card" id="feedbackCard">
+                  <h4>现场核查反馈</h4>
+                  <div class="p-opt-row" id="pOpts">
+                    <button class="p-opt active" data-opt="险情属实">险情属实</button>
+                    <button class="p-opt" data-opt="无险情">无险情</button>
+                    <button class="p-opt" data-opt="需支援">需支援</button>
+                  </div>
+                  <textarea class="p-textarea" id="pNote" maxlength="300" placeholder="请描述现场情况（必填）：水位、堤坝、周边影响等"></textarea>
+                  <div class="p-photos" id="pPhotos">
+                    <button class="p-photo" id="addPhoto">＋</button>
+                  </div>
+                  <button class="p-submit" id="pSubmit">提交核查反馈</button>
+                </div>
+
+                <div class="p-success" id="pSuccess">
+                  <div class="ok-ring">✓</div>
+                  <h3>反馈提交成功</h3>
+                  <p>平台已同步更新该预警工单状态为「已反馈」<br>平台管理人员将确认闭环，感谢您的核查。</p>
+                </div>
+              </div>
+            </div>
+          </div>
+          <div class="p-label"><b>预警详情与反馈页</b>· 小程序内拍照 / 弱网草稿</div>
+        </div>
+
+        <!-- 我的点位 -->
+        <div class="phone-col">
+          <div class="device">
+            <div class="device-screen">
+              <div class="p-status"><span>9:18</span><span>5G ▮▮▮</span></div>
+              <div class="p-appbar">
+                <div class="bar-top"><span>预警处置</span><span class="wx-capsule"><i>···</i><i class="sep"></i><i>◎</i></span></div>
+                <h2>我的点位</h2>
+                <p>微信小程序 · 陈建国 · 负责 4 个点位</p>
+              </div>
+              <div class="p-body">
+                <div class="p-summary">
+                  <div class="p-sum"><b>4</b><span>负责点位数</span></div>
+                  <div class="p-sum amber"><b>1</b><span>离线设备</span></div>
+                </div>
+                <div class="p-section-title"><span>点位列表</span><span>下拉刷新</span></div>
+                <div id="mobilePoints"></div>
+              </div>
+              <div class="p-tabbar">
+                <button><svg width="18" height="18"><use href="#ico-msg"/></svg>消息</button>
+                <button class="active"><svg width="18" height="18"><use href="#ico-pin"/></svg>我的点位</button>
+              </div>
+            </div>
+          </div>
+          <div class="p-label"><b>我的点位页</b>· 小程序实时数据摘要</div>
+        </div>
+      </div>
+    </div>
+  </section>
+</main>
+
+<!-- 点位编辑抽屉 -->
+<div class="drawer-overlay" id="drawerOverlay"></div>
+<aside class="drawer" id="pointDrawer">
+  <div class="drawer-head">
+    <div><h3 id="drawerTitle">新增点位</h3><p>点位信息将同步至 GIS 地图与预警通知对象</p></div>
+    <button class="modal-close" id="drawerClose">✕</button>
+  </div>
+  <div class="drawer-body">
+    <div class="form-section">基础信息</div>
+    <div class="form-grid">
+      <div class="form-field"><label>点位名称<i>*</i></label><input class="input" id="pfName" placeholder="如：化龙水库"></div>
+      <div class="form-field"><label>点位编号<i>*</i></label><input class="input" id="pfCode" placeholder="如：P031"></div>
+      <div class="form-field"><label>点位类型</label>
+        <select class="select" id="pfType"><option>水库</option><option>河道</option><option>山塘</option><option>雨量站</option><option>水位站</option></select>
+      </div>
+      <div class="form-field"><label>所属街镇</label>
+        <select class="select" id="pfTown"><option>宝顶镇</option><option>珠溪镇</option><option>中敖镇</option><option>龙水镇</option><option>万古镇</option><option>三驱镇</option></select>
+      </div>
+      <div class="form-field wide"><label>地图选点（经纬度）</label>
+        <div class="map-pick" id="mapPick"><span>点击地图选取点位位置</span><i class="pin"></i></div>
+        <div style="display:flex;gap:9px;margin-top:8px">
+          <input class="input" id="pfLng" placeholder="经度 105.7" style="flex:1">
+          <input class="input" id="pfLat" placeholder="纬度 29.7" style="flex:1">
+        </div>
+      </div>
+    </div>
+
+    <div class="form-section">负责人与队伍</div>
+    <div class="form-grid">
+      <div class="form-field"><label>点位负责人</label><input class="input" id="pfOwner" placeholder="姓名"></div>
+      <div class="form-field"><label>联系电话</label><input class="input" id="pfPhone" placeholder="11 位手机号"></div>
+      <div class="form-field wide"><label>管理队伍</label>
+        <select class="select" id="pfTeam"><option>宝顶镇防汛巡护队</option><option>珠溪镇应急抢险队</option><option>中敖镇水务站</option><option>龙水镇防汛队</option><option>万古镇巡护队</option></select>
+      </div>
+    </div>
+
+    <div class="form-section">设备与阈值</div>
+    <div class="form-grid">
+      <div class="form-field wide"><label>关联物联设备</label>
+        <div style="display:flex;gap:14px;font-size:12px;color:#5b748d;padding:4px 0">
+          <label><input type="checkbox" checked> 雨量计</label>
+          <label><input type="checkbox" checked> 水位计</label>
+          <label><input type="checkbox" checked> 摄像头（球机）</label>
+        </div>
+      </div>
+      <div class="form-field"><label>雨量预警阈值（mm/h）</label><input class="input" id="pfRainLimit" value="50"></div>
+      <div class="form-field"><label>水位预警阈值（m）</label><input class="input" id="pfLevelLimit" value="42.00"></div>
+    </div>
+    <div class="form-hint" style="margin-top:10px">演示环境：保存后将新增至点位列表，并同步地图标记。</div>
+  </div>
+  <div class="drawer-foot">
+    <button class="btn btn-ghost" id="drawerCancel">取消</button>
+    <button class="btn btn-primary" id="drawerSave">保存点位</button>
+  </div>
+</aside>
+
+<div class="modal-overlay" id="modalOverlay">
+  <div class="modal" id="modalBox">
+    <div class="modal-head">
+      <div><h3 id="modalTitle">提示</h3><p id="modalSub"></p></div>
+      <button class="modal-close" id="modalClose">✕</button>
+    </div>
+    <div class="modal-body" id="modalBody"></div>
+    <div class="modal-foot" id="modalFoot"></div>
+  </div>
+</div>
+
+<div id="toast-wrap"></div>
+
+<script src="data.js?v=20261203c"></script>
+<script src="app.js?v=20261203c"></script>
+</body>
+</html>

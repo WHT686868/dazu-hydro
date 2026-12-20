@@ -1,0 +1,87 @@
+services:
+  postgres:
+    image: timescale/timescaledb:latest-pg16
+    container_name: dazu-postgres
+    environment:
+      POSTGRES_DB: ${DB_NAME:-dazu}
+      POSTGRES_USER: ${DB_USER:-dazu}
+      POSTGRES_PASSWORD: ${DB_PASSWORD:-dazu123}
+      TZ: Asia/Shanghai
+    volumes:
+      - postgres-data:/var/lib/postgresql/data
+    ports:
+      - "5432:5432"
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${DB_USER:-dazu} -d ${DB_NAME:-dazu}"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+
+  redis:
+    image: redis:7-alpine
+    container_name: dazu-redis
+    command: ["redis-server", "--appendonly", "yes"]
+    volumes:
+      - redis-data:/data
+    ports:
+      - "6379:6379"
+
+  emqx:
+    image: emqx/emqx:5.8
+    container_name: dazu-emqx
+    environment:
+      EMQX_NAME: dazu-emqx
+      EMQX_HOST: 127.0.0.1
+    ports:
+      - "1883:1883"
+      - "8083:8083"
+      - "18083:18083"
+    volumes:
+      - emqx-data:/opt/emqx/data
+
+  minio:
+    image: minio/minio:latest
+    container_name: dazu-minio
+    command: server /data --console-address ":9001"
+    environment:
+      MINIO_ROOT_USER: ${MINIO_USER:-dazu}
+      MINIO_ROOT_PASSWORD: ${MINIO_PASSWORD:-dazu123456}
+    volumes:
+      - minio-data:/data
+    ports:
+      - "9000:9000"
+      - "9001:9001"
+
+  backend:
+    build:
+      context: ../backend
+    container_name: dazu-backend
+    depends_on:
+      postgres:
+        condition: service_healthy
+    environment:
+      DB_HOST: postgres
+      DB_PORT: 5432
+      DB_NAME: ${DB_NAME:-dazu}
+      DB_USER: ${DB_USER:-dazu}
+      DB_PASSWORD: ${DB_PASSWORD:-dazu123}
+      JWT_SECRET: ${JWT_SECRET:-dazu-hydro-demo-secret-change-me-32bytes}
+      VENDOR_KEY: ${VENDOR_KEY:-demo-vendor-key}
+      CORS_ORIGINS: ${CORS_ORIGINS:-*}
+      TZ: Asia/Shanghai
+    ports:
+      - "8080:8080"
+
+  web:
+    image: nginx:1.27-alpine
+    container_name: dazu-web
+    volumes:
+      - ../demo:/usr/share/nginx/html:ro
+    ports:
+      - "8088:80"
+
+volumes:
+  postgres-data:
+  redis-data:
+  emqx-data:
+  minio-data:

@@ -1,0 +1,284 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="985" viewBox="0 0 1600 985" font-family="'Microsoft YaHei','PingFang SC',sans-serif">
+<style>
+.bg{fill:#ffffff}
+.t1{font-size:25px;font-weight:700;fill:#0f2740}
+.t2{font-size:12px;fill:#64748b}
+.th{font-size:11px;fill:#475569;font-weight:600}
+.wk{font-size:9px;fill:#94a3b8}
+.mon{font-size:11px;fill:#475569;font-weight:600}
+.rowname{font-size:11.5px;fill:#1e293b}
+.rowof{font-size:10px;fill:#64748b}
+.hr{font-size:11.5px;font-weight:700;fill:#0f2740}
+.money{font-size:10.5px;fill:#64748b}
+.barlbl{font-size:10px;fill:#ffffff;font-weight:700}
+.mslbl{font-size:9px;fill:#b45309;font-weight:700}
+.ax{font-size:9px;fill:#94a3b8}
+.val{font-size:9px;fill:#475569}
+.leg{font-size:11px;fill:#475569}
+.note{font-size:10.5px;fill:#64748b}
+.idx{font-size:10px;fill:#475569}
+</style>
+<rect class="bg" width="1600" height="985"/>
+<text class="t1" x="32" y="46">水文监测预警平台 · 开发排期甘特图（250 人时口径）</text>
+<text class="t2" x="32" y="72">范围：77 项核心功能（P0 全部 + 关键 P1）｜总工时 250 人时 ｜ 800 元/人时 ｜ 合同额 200,000 元 ｜ 3 人团队 ｜ 19 周（2027-01-04 ~ 2027-05-14）</text>
+<rect x="900" y="36" width="10" height="10" rx="2" fill="#2b8bf0"/>
+<text class="leg" x="915" y="45">后端 155h</text>
+<rect x="1045" y="36" width="10" height="10" rx="2" fill="#22c8dc"/>
+<text class="leg" x="1060" y="45">前端 65h</text>
+<rect x="1163" y="36" width="10" height="10" rx="2" fill="#22c55e"/>
+<text class="leg" x="1178" y="45">小程序 15h</text>
+<rect x="1308" y="36" width="10" height="10" rx="2" fill="#f0a75a"/>
+<text class="leg" x="1323" y="45">测试/实施 10h</text>
+<rect x="1453" y="36" width="10" height="10" rx="2" fill="#8b5cf6"/>
+<text class="leg" x="1468" y="45">DevOps 5h</text>
+<text class="t2" x="900" y="68">柱长 = 工时 ÷ 角色周产能（模块并行）｜ <tspan fill="#c2410c">橙色虚线 = 春节假期 W6</tspan></text>
+<rect x="740" y="92" width="58" height="713" fill="#fffbf3"/>
+<rect x="450" y="92" width="1102" height="24" fill="#f8fafc"/>
+<rect x="450" y="92" width="232" height="24" fill="none" stroke="#e2e8f0"/>
+<text class="mon" x="566" y="108" text-anchor="middle">1 月</text>
+<rect x="682" y="92" width="232" height="24" fill="none" stroke="#e2e8f0"/>
+<text class="mon" x="798" y="108" text-anchor="middle">2 月</text>
+<rect x="914" y="92" width="232" height="24" fill="none" stroke="#e2e8f0"/>
+<text class="mon" x="1030" y="108" text-anchor="middle">3 月</text>
+<rect x="1146" y="92" width="232" height="24" fill="none" stroke="#e2e8f0"/>
+<text class="mon" x="1262" y="108" text-anchor="middle">4 月</text>
+<rect x="1378" y="92" width="174" height="24" fill="none" stroke="#e2e8f0"/>
+<text class="mon" x="1465" y="108" text-anchor="middle">5 月</text>
+<line x1="450" y1="116" x2="1552" y2="116" stroke="#e2e8f0"/>
+<text class="wk" x="479" y="133" text-anchor="middle">W1</text>
+<text class="wk" x="537" y="133" text-anchor="middle">W2</text>
+<line x1="508" y1="92" x2="508" y2="900" stroke="#eef2f7"/>
+<text class="wk" x="595" y="133" text-anchor="middle">W3</text>
+<line x1="566" y1="92" x2="566" y2="900" stroke="#eef2f7"/>
+<text class="wk" x="653" y="133" text-anchor="middle">W4</text>
+<line x1="624" y1="92" x2="624" y2="900" stroke="#eef2f7"/>
+<text class="wk" x="711" y="133" text-anchor="middle">W5</text>
+<line x1="682" y1="92" x2="682" y2="900" stroke="#eef2f7"/>
+<text class="wk" x="769" y="133" text-anchor="middle">W6</text>
+<line x1="740" y1="92" x2="740" y2="900" stroke="#eef2f7"/>
+<text class="wk" x="827" y="133" text-anchor="middle">W7</text>
+<line x1="798" y1="92" x2="798" y2="900" stroke="#eef2f7"/>
+<text class="wk" x="885" y="133" text-anchor="middle">W8</text>
+<line x1="856" y1="92" x2="856" y2="900" stroke="#eef2f7"/>
+<text class="wk" x="943" y="133" text-anchor="middle">W9</text>
+<line x1="914" y1="92" x2="914" y2="900" stroke="#eef2f7"/>
+<text class="wk" x="1001" y="133" text-anchor="middle">W10</text>
+<line x1="972" y1="92" x2="972" y2="900" stroke="#eef2f7"/>
+<text class="wk" x="1059" y="133" text-anchor="middle">W11</text>
+<line x1="1030" y1="92" x2="1030" y2="900" stroke="#eef2f7"/>
+<text class="wk" x="1117" y="133" text-anchor="middle">W12</text>
+<line x1="1088" y1="92" x2="1088" y2="900" stroke="#eef2f7"/>
+<text class="wk" x="1175" y="133" text-anchor="middle">W13</text>
+<line x1="1146" y1="92" x2="1146" y2="900" stroke="#eef2f7"/>
+<text class="wk" x="1233" y="133" text-anchor="middle">W14</text>
+<line x1="1204" y1="92" x2="1204" y2="900" stroke="#eef2f7"/>
+<text class="wk" x="1291" y="133" text-anchor="middle">W15</text>
+<line x1="1262" y1="92" x2="1262" y2="900" stroke="#eef2f7"/>
+<text class="wk" x="1349" y="133" text-anchor="middle">W16</text>
+<line x1="1320" y1="92" x2="1320" y2="900" stroke="#eef2f7"/>
+<text class="wk" x="1407" y="133" text-anchor="middle">W17</text>
+<line x1="1378" y1="92" x2="1378" y2="900" stroke="#eef2f7"/>
+<text class="wk" x="1465" y="133" text-anchor="middle">W18</text>
+<line x1="1436" y1="92" x2="1436" y2="900" stroke="#eef2f7"/>
+<text class="wk" x="1523" y="133" text-anchor="middle">W19</text>
+<line x1="1494" y1="92" x2="1494" y2="900" stroke="#eef2f7"/>
+<line x1="450" y1="140" x2="1552" y2="140" stroke="#cbd5e1"/>
+<text class="th" x="40" y="133">模块</text>
+<text class="th" x="356" y="133" text-anchor="end">工时</text>
+<text class="th" x="436" y="133" text-anchor="end">金额（元）</text>
+<line x1="769" y1="140" x2="769" y2="805" stroke="#fdba74" stroke-width="1" stroke-dasharray="4 4"/>
+<text class="rowname" x="40" y="168">通知闭环（含音柱 F10~F13）</text>
+<text class="rowof" x="40" y="182">后端主导 · W6~W9</text>
+<text class="hr" x="356" y="174" text-anchor="end">38.75</text>
+<text class="money" x="436" y="174" text-anchor="end">31,000</text>
+<rect x="450" y="161" width="1102" height="18" rx="9" fill="#f1f5f9"/>
+<rect x="742" y="159" width="228" height="22" rx="4" fill="#2b8bf0" fill-opacity="0.9"/>
+<text class="barlbl" x="750" y="174">38.75h · ¥31.0k</text>
+<line x1="24" y1="190" x2="1564" y2="190" stroke="#f1f5f9"/>
+<rect x="24" y="190" width="1540" height="40" fill="#fafbfd"/>
+<text class="rowname" x="40" y="208">视频与 PTZ</text>
+<text class="rowof" x="40" y="222">后端主导 · W4~W8</text>
+<text class="hr" x="356" y="214" text-anchor="end">38.50</text>
+<text class="money" x="436" y="214" text-anchor="end">30,800</text>
+<rect x="450" y="201" width="1102" height="18" rx="9" fill="#f1f5f9"/>
+<rect x="626" y="199" width="286" height="22" rx="4" fill="#2b8bf0" fill-opacity="0.9"/>
+<text class="barlbl" x="634" y="214">38.50h · ¥30.8k</text>
+<line x1="24" y1="230" x2="1564" y2="230" stroke="#f1f5f9"/>
+<text class="rowname" x="40" y="248">预警研判</text>
+<text class="rowof" x="40" y="262">后端主导 · W5~W9</text>
+<text class="hr" x="356" y="254" text-anchor="end">23.50</text>
+<text class="money" x="436" y="254" text-anchor="end">18,800</text>
+<rect x="450" y="241" width="1102" height="18" rx="9" fill="#f1f5f9"/>
+<rect x="684" y="239" width="286" height="22" rx="4" fill="#2b8bf0" fill-opacity="0.9"/>
+<text class="barlbl" x="692" y="254">23.50h · ¥18.8k</text>
+<line x1="24" y1="270" x2="1564" y2="270" stroke="#f1f5f9"/>
+<rect x="24" y="270" width="1540" height="40" fill="#fafbfd"/>
+<text class="rowname" x="40" y="288">监测数据</text>
+<text class="rowof" x="40" y="302">后端主导 · W3~W6</text>
+<text class="hr" x="356" y="294" text-anchor="end">22.75</text>
+<text class="money" x="436" y="294" text-anchor="end">18,200</text>
+<rect x="450" y="281" width="1102" height="18" rx="9" fill="#f1f5f9"/>
+<rect x="568" y="279" width="228" height="22" rx="4" fill="#2b8bf0" fill-opacity="0.9"/>
+<text class="barlbl" x="576" y="294">22.75h · ¥18.2k</text>
+<line x1="24" y1="310" x2="1564" y2="310" stroke="#f1f5f9"/>
+<text class="rowname" x="40" y="328">交付与非功能</text>
+<text class="rowof" x="40" y="342">测试实施主导 · W13~W19</text>
+<text class="hr" x="356" y="334" text-anchor="end">22.75</text>
+<text class="money" x="436" y="334" text-anchor="end">18,200</text>
+<rect x="450" y="321" width="1102" height="18" rx="9" fill="#f1f5f9"/>
+<rect x="1148" y="319" width="402" height="22" rx="4" fill="#f0a75a" fill-opacity="0.9"/>
+<text class="barlbl" x="1156" y="334">22.75h · ¥18.2k</text>
+<line x1="24" y1="350" x2="1564" y2="350" stroke="#f1f5f9"/>
+<rect x="24" y="350" width="1540" height="40" fill="#fafbfd"/>
+<text class="rowname" x="40" y="368">点位人员</text>
+<text class="rowof" x="40" y="382">前端主导 · W7~W11</text>
+<text class="hr" x="356" y="374" text-anchor="end">21.50</text>
+<text class="money" x="436" y="374" text-anchor="end">17,200</text>
+<rect x="450" y="361" width="1102" height="18" rx="9" fill="#f1f5f9"/>
+<rect x="800" y="359" width="286" height="22" rx="4" fill="#22c8dc" fill-opacity="0.9"/>
+<text class="barlbl" x="808" y="374">21.50h · ¥17.2k</text>
+<line x1="24" y1="390" x2="1564" y2="390" stroke="#f1f5f9"/>
+<text class="rowname" x="40" y="408">GIS 地图</text>
+<text class="rowof" x="40" y="422">前端主导 · W3~W6</text>
+<text class="hr" x="356" y="414" text-anchor="end">20.50</text>
+<text class="money" x="436" y="414" text-anchor="end">16,400</text>
+<rect x="450" y="401" width="1102" height="18" rx="9" fill="#f1f5f9"/>
+<rect x="568" y="399" width="228" height="22" rx="4" fill="#22c8dc" fill-opacity="0.9"/>
+<text class="barlbl" x="576" y="414">20.50h · ¥16.4k</text>
+<line x1="24" y1="430" x2="1564" y2="430" stroke="#f1f5f9"/>
+<rect x="24" y="430" width="1540" height="40" fill="#fafbfd"/>
+<text class="rowname" x="40" y="448">平台基础</text>
+<text class="rowof" x="40" y="462">后端主导 · W2~W3</text>
+<text class="hr" x="356" y="454" text-anchor="end">20.25</text>
+<text class="money" x="436" y="454" text-anchor="end">16,200</text>
+<rect x="450" y="441" width="1102" height="18" rx="9" fill="#f1f5f9"/>
+<rect x="510" y="439" width="112" height="22" rx="4" fill="#2b8bf0" fill-opacity="0.9"/>
+<text class="barlbl" x="518" y="454">20.25h · ¥16.2k</text>
+<line x1="24" y1="470" x2="1564" y2="470" stroke="#f1f5f9"/>
+<text class="rowname" x="40" y="488">微信小程序</text>
+<text class="rowof" x="40" y="502">小程序主导 · W9~W12</text>
+<text class="hr" x="356" y="494" text-anchor="end">17.25</text>
+<text class="money" x="436" y="494" text-anchor="end">13,800</text>
+<rect x="450" y="481" width="1102" height="18" rx="9" fill="#f1f5f9"/>
+<rect x="916" y="479" width="228" height="22" rx="4" fill="#22c55e" fill-opacity="0.9"/>
+<text class="barlbl" x="924" y="494">17.25h · ¥13.8k</text>
+<line x1="24" y1="510" x2="1564" y2="510" stroke="#f1f5f9"/>
+<rect x="24" y="510" width="1540" height="40" fill="#fafbfd"/>
+<text class="rowname" x="40" y="528">统计分析</text>
+<text class="rowof" x="40" y="542">前端主导 · W9~W13</text>
+<text class="hr" x="356" y="534" text-anchor="end">15.75</text>
+<text class="money" x="436" y="534" text-anchor="end">12,600</text>
+<rect x="450" y="521" width="1102" height="18" rx="9" fill="#f1f5f9"/>
+<rect x="916" y="519" width="286" height="22" rx="4" fill="#22c8dc" fill-opacity="0.9"/>
+<text class="barlbl" x="924" y="534">15.75h · ¥12.6k</text>
+<line x1="24" y1="550" x2="1564" y2="550" stroke="#f1f5f9"/>
+<text class="rowname" x="40" y="568">系统管理</text>
+<text class="rowof" x="40" y="582">前端主导 · W7~W11</text>
+<text class="hr" x="356" y="574" text-anchor="end">8.50</text>
+<text class="money" x="436" y="574" text-anchor="end">6,800</text>
+<rect x="450" y="561" width="1102" height="18" rx="9" fill="#f1f5f9"/>
+<rect x="800" y="559" width="286" height="22" rx="4" fill="#22c8dc" fill-opacity="0.9"/>
+<text class="barlbl" x="808" y="574">8.50h · ¥6.8k</text>
+<line x1="24" y1="590" x2="1564" y2="590" stroke="#f1f5f9"/>
+<rect x="24" y="590" width="1540" height="58" fill="#fffbeb"/>
+<text class="rowname" x="40" y="604">里程碑（10 个关键门禁）</text>
+<text class="rowof" x="40" y="620">W1 / W3 / W9 / W10 / W12 / W14 / W16 / W17 / W19</text>
+<line x1="450" y1="612" x2="1552" y2="612" stroke="#fcd34d" stroke-dasharray="3 5"/>
+<path d="M 479 605 L 486 612 L 479 619 L 472 612 Z" fill="#f59e0b"/>
+<text class="mslbl" x="479" y="599" text-anchor="middle">M1</text>
+<path d="M 595 605 L 602 612 L 595 619 L 588 612 Z" fill="#f59e0b"/>
+<text class="mslbl" x="595" y="599" text-anchor="middle">M2</text>
+<path d="M 943 605 L 950 612 L 943 619 L 936 612 Z" fill="#f59e0b"/>
+<text class="mslbl" x="943" y="632" text-anchor="middle">M5</text>
+<path d="M 1001 605 L 1008 612 L 1001 619 L 994 612 Z" fill="#f59e0b"/>
+<text class="mslbl" x="1001" y="599" text-anchor="middle">M6</text>
+<path d="M 1117 605 L 1124 612 L 1117 619 L 1110 612 Z" fill="#f59e0b"/>
+<text class="mslbl" x="1117" y="632" text-anchor="middle">M7</text>
+<path d="M 1117 605 L 1124 612 L 1117 619 L 1110 612 Z" fill="#f59e0b"/>
+<text class="mslbl" x="1117" y="599" text-anchor="middle">M8</text>
+<path d="M 1233 605 L 1240 612 L 1233 619 L 1226 612 Z" fill="#f59e0b"/>
+<text class="mslbl" x="1233" y="632" text-anchor="middle">M9</text>
+<path d="M 1349 605 L 1356 612 L 1349 619 L 1342 612 Z" fill="#f59e0b"/>
+<text class="mslbl" x="1349" y="599" text-anchor="middle">M10</text>
+<path d="M 1407 605 L 1414 612 L 1407 619 L 1400 612 Z" fill="#f59e0b"/>
+<text class="mslbl" x="1407" y="632" text-anchor="middle">M11</text>
+<path d="M 1523 605 L 1530 612 L 1523 619 L 1516 612 Z" fill="#f59e0b"/>
+<text class="mslbl" x="1523" y="599" text-anchor="middle">M12</text>
+<line x1="450" y1="805" x2="1552" y2="805" stroke="#cbd5e1"/>
+<line x1="450" y1="805" x2="1552" y2="805" stroke="#eef2f7" stroke-dasharray="3 4"/>
+<text class="ax" x="442" y="808" text-anchor="end">0h</text>
+<line x1="450" y1="757.8" x2="1552" y2="757.8" stroke="#eef2f7" stroke-dasharray="3 4"/>
+<text class="ax" x="442" y="760.8" text-anchor="end">10h</text>
+<line x1="450" y1="710.6" x2="1552" y2="710.6" stroke="#eef2f7" stroke-dasharray="3 4"/>
+<text class="ax" x="442" y="713.6" text-anchor="end">20h</text>
+<line x1="450" y1="742.8947368421053" x2="1552" y2="742.8947368421053" stroke="#94a3b8" stroke-dasharray="6 4"/>
+<text class="ax" x="1546" y="737.8947368421053" text-anchor="end" fill="#64748b">均值 13.2h</text>
+<rect x="465" y="776.68" width="28" height="28.32" rx="2" fill="#93c5fd"/>
+<text class="val" x="479" y="771.68" text-anchor="middle">6</text>
+<rect x="523" y="738.92" width="28" height="66.08000000000001" rx="2" fill="#93c5fd"/>
+<text class="val" x="537" y="733.92" text-anchor="middle">14</text>
+<rect x="581" y="715.3199999999999" width="28" height="89.68" rx="2" fill="#93c5fd"/>
+<text class="val" x="595" y="710.3199999999999" text-anchor="middle">19</text>
+<rect x="639" y="710.6" width="28" height="94.4" rx="2" fill="#93c5fd"/>
+<text class="val" x="653" y="705.6" text-anchor="middle">20</text>
+<rect x="697" y="710.6" width="28" height="94.4" rx="2" fill="#93c5fd"/>
+<text class="val" x="711" y="705.6" text-anchor="middle">20</text>
+<rect x="755" y="696.44" width="28" height="108.56" rx="2" fill="#93c5fd"/>
+<text class="val" x="769" y="691.44" text-anchor="middle">23</text>
+<rect x="813" y="715.3199999999999" width="28" height="89.68" rx="2" fill="#93c5fd"/>
+<text class="val" x="827" y="710.3199999999999" text-anchor="middle">19</text>
+<rect x="871" y="701.16" width="28" height="103.84" rx="2" fill="#93c5fd"/>
+<text class="val" x="885" y="696.16" text-anchor="middle">22</text>
+<rect x="929" y="687" width="28" height="118" rx="2" fill="#93c5fd"/>
+<text class="val" x="943" y="682" text-anchor="middle">25</text>
+<rect x="987" y="701.16" width="28" height="103.84" rx="2" fill="#93c5fd"/>
+<text class="val" x="1001" y="696.16" text-anchor="middle">22</text>
+<rect x="1045" y="729.48" width="28" height="75.52" rx="2" fill="#93c5fd"/>
+<text class="val" x="1059" y="724.48" text-anchor="middle">16</text>
+<rect x="1103" y="753.08" width="28" height="51.92" rx="2" fill="#93c5fd"/>
+<text class="val" x="1117" y="748.08" text-anchor="middle">11</text>
+<rect x="1161" y="767.24" width="28" height="37.76" rx="2" fill="#93c5fd"/>
+<text class="val" x="1175" y="762.24" text-anchor="middle">8</text>
+<rect x="1219" y="781.4" width="28" height="23.6" rx="2" fill="#93c5fd"/>
+<text class="val" x="1233" y="776.4" text-anchor="middle">5</text>
+<rect x="1277" y="776.68" width="28" height="28.32" rx="2" fill="#93c5fd"/>
+<text class="val" x="1291" y="771.68" text-anchor="middle">6</text>
+<rect x="1335" y="781.4" width="28" height="23.6" rx="2" fill="#93c5fd"/>
+<text class="val" x="1349" y="776.4" text-anchor="middle">5</text>
+<rect x="1393" y="786.12" width="28" height="18.88" rx="2" fill="#93c5fd"/>
+<text class="val" x="1407" y="781.12" text-anchor="middle">4</text>
+<rect x="1451" y="795.56" width="28" height="9.44" rx="2" fill="#93c5fd"/>
+<text class="val" x="1465" y="790.56" text-anchor="middle">2</text>
+<rect x="1509" y="790.84" width="28" height="14.16" rx="2" fill="#93c5fd"/>
+<text class="val" x="1523" y="785.84" text-anchor="middle">3</text>
+<text class="th" x="450" y="660">每周投入工时（人时 · 3 人合计）</text>
+<text class="ax" x="712" y="660" fill="#94a3b8">合计 250 人时 ｜ 峰值 W9 25h ｜ W1~W2 准备期 ｜ W15 后收尾</text>
+<text class="th" x="32" y="836">里程碑索引</text>
+<text class="idx" x="32" y="858"><tspan fill="#b45309" font-weight="700">M1</tspan>  W1  需求基线签字</text>
+<text class="idx" x="372" y="858" text-anchor="end" fill="#94a3b8">01-10</text>
+<text class="idx" x="32" y="877"><tspan fill="#b45309" font-weight="700">M2</tspan>  W3  设计基线冻结</text>
+<text class="idx" x="372" y="877" text-anchor="end" fill="#94a3b8">01-24</text>
+<text class="idx" x="32" y="896"><tspan fill="#b45309" font-weight="700">M3</tspan>  W3  后端框架可跑</text>
+<text class="idx" x="372" y="896" text-anchor="end" fill="#94a3b8">01-24</text>
+<text class="idx" x="32" y="915"><tspan fill="#b45309" font-weight="700">M4</tspan>  W3  前端框架可跑</text>
+<text class="idx" x="372" y="915" text-anchor="end" fill="#94a3b8">01-24</text>
+<text class="idx" x="432" y="858"><tspan fill="#b45309" font-weight="700">M5</tspan>  W9  核心功能联调</text>
+<text class="idx" x="772" y="858" text-anchor="end" fill="#94a3b8">03-07</text>
+<text class="idx" x="432" y="877"><tspan fill="#b45309" font-weight="700">M6</tspan>  W10  2~5 站点联调</text>
+<text class="idx" x="772" y="877" text-anchor="end" fill="#94a3b8">03-14</text>
+<text class="idx" x="432" y="896"><tspan fill="#b45309" font-weight="700">M7</tspan>  W12  小程序完成</text>
+<text class="idx" x="772" y="896" text-anchor="end" fill="#94a3b8">03-28</text>
+<text class="idx" x="432" y="915"><tspan fill="#b45309" font-weight="700">M8</tspan>  W12  80+ 点位全量 POC</text>
+<text class="idx" x="772" y="915" text-anchor="end" fill="#94a3b8">03-28</text>
+<text class="idx" x="832" y="858"><tspan fill="#b45309" font-weight="700">M9</tspan>  W14  缺陷清零 / UAT</text>
+<text class="idx" x="1172" y="858" text-anchor="end" fill="#94a3b8">04-11</text>
+<text class="idx" x="832" y="877"><tspan fill="#b45309" font-weight="700">M10</tspan>  W16  部署放行</text>
+<text class="idx" x="1172" y="877" text-anchor="end" fill="#94a3b8">04-25</text>
+<text class="idx" x="832" y="896"><tspan fill="#b45309" font-weight="700">M11</tspan>  W17  生产上线</text>
+<text class="idx" x="1172" y="896" text-anchor="end" fill="#94a3b8">05-02</text>
+<text class="idx" x="832" y="915"><tspan fill="#b45309" font-weight="700">M12</tspan>  W19  试运行移交</text>
+<text class="idx" x="1172" y="915" text-anchor="end" fill="#94a3b8">05-14</text>
+<line x1="32" y1="930" x2="1568" y2="930" stroke="#e2e8f0"/>
+<text class="note" x="32" y="950">口径：250 人时 = 合同额 200,000 元 ÷ 800 元/人时；仅覆盖 77 项 P0 + 关键 P1，7 项 P2/非关键 P1 推二期。</text>
+<text class="note" x="32" y="968">风险提示：W6（2/8~2/14）含春节假期，实际可用工时约 70%；音柱 85 台到货与天翼视联 deviceCode 台账为关键外部依赖，建议预留 2 周缓冲。</text>
+</svg>
